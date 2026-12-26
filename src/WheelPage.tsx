@@ -45,12 +45,14 @@ import {
   INPUT_SETTLE_MS,
   WINDOW_REFOCUS_DELAY_MS,
   LIBRARY_REFRESH_MS,
-  HERO_CENTER_PCT,
   HERO_BOTTOM_VIGNETTE,
   HERO_SHIFT_PCT,
   HERO_FADE_WIDTH,
   HERO_EDGE_CLIP_PX,
   HERO_BG_SCALE,
+  HERO_SIDE_ASPECT,
+  HERO_CROP_WHEEL_SIDE_PCT,
+  HERO_TOP_SHADE,
   WHEEL_VIGNETTE_WIDTH,
   WHEEL_VIGNETTE,
   INFO_ROW_HEIGHT,
@@ -401,9 +403,7 @@ const Hero = memo(function Hero({ game, flip, heroScale, wheelSizePct, layout, l
   const start = 1 + HERO_SHIFT_PCT / 100 - w; // where the image begins (wheel side)
   const ring = wheelSizePct / 100 - 0.02; // the wheel's ring (its centre sits 2% off-screen)
   const at = (x: number) => `${Math.max(0, Math.min(100, ((x - start) / w) * 100)).toFixed(1)}%`;
-  // Side: above centre, pushed away from the wheel. Bottom: across the top
-  // of the screen, above the wheel.
-  const lift = bottom ? "" : "translateY(-50%)"; // side boxes are centred on HERO_CENTER_PCT
+  // Side: from the top of the screen, pushed away from the wheel.
   // Bottom: edge to edge from the very top (no blurred sides), a few px past
   // every screen edge so a light border some art has never shows.
   const artBox: CSSProperties = bottom
@@ -418,19 +418,20 @@ const Hero = memo(function Hero({ game, flip, heroScale, wheelSizePct, layout, l
       }
     : {
         position: "absolute",
-        top: `${HERO_CENTER_PCT}%`,
+        top: -HERO_EDGE_CLIP_PX,
         [flip ? "right" : "left"]: `-${HERO_SHIFT_PCT}%`,
         width: `${heroScale}%`,
+        aspectRatio: String(HERO_SIDE_ASPECT),
         maxHeight: "92%",
-        objectFit: "contain",
-        objectPosition: flip ? "right center" : "left center",
+        objectFit: "cover",
+        objectPosition: `${flip ? HERO_CROP_WHEEL_SIDE_PCT : 100 - HERO_CROP_WHEEL_SIDE_PCT}% center`,
       };
   const sideFade = bottom
     ? "linear-gradient(#000, #000)" // full width: no side fade
     : `linear-gradient(to ${flip ? "right" : "left"}, transparent ${at(ring)}, #000 ${at(ring + HERO_FADE_WIDTH)})`;
   const vFade = bottom
     ? "#000 0%, #000 58%, transparent 97%, transparent 100%"
-    : "transparent 0%, transparent 3%, #000 30%, #000 70%, transparent 97%, transparent 100%";
+    : "#000 0%, #000 45%, transparent 97%, transparent 100%";
   return (
     <>
       {/* Blurred backdrop in two layers, both in the sharp art's own box (same
@@ -448,8 +449,11 @@ const Hero = memo(function Hero({ game, flip, heroScale, wheelSizePct, layout, l
           srcs={srcs}
           style={{
             ...artBox,
-            transformOrigin: "center",
-            transform: layer === "far" ? `${lift} scale(${HERO_BG_SCALE})` : lift || "none",
+            transformOrigin: bottom ? "center" : "top",
+            transform: layer === "far" ? `scale(${HERO_BG_SCALE})` : "none",
+            // Side: the mask cuts the blur off at the box, so fade the near copy before its wheel-side and bottom edges.
+            WebkitMaskImage: layer === "near" && !bottom ? `linear-gradient(to bottom, #000 60%, transparent 98%), linear-gradient(to ${flip ? "right" : "left"}, transparent, #000 ${at(ring)})` : "none",
+            WebkitMaskComposite: "source-in",
             filter: layer === "far" ? "blur(18px) brightness(0.4) saturate(1.2)" : "blur(10px) brightness(0.55) saturate(1.15)",
           }}
         />
@@ -470,10 +474,8 @@ const Hero = memo(function Hero({ game, flip, heroScale, wheelSizePct, layout, l
         className="dw-hero"
         srcs={srcs}
         style={{
-          // Sits above centre (centred at 38% of the height), anchored to the
-          // art side, leaving the bottom for the game info and corner text.
+          // Anchored to the art side, leaving the bottom for the game info and corner text.
           ...artBox,
-          transform: lift || "none",
           WebkitMaskImage: `linear-gradient(to ${top ? "top" : "bottom"}, ${vFade}), ${sideFade}`,
           WebkitMaskComposite: "source-in",
           // Some hero art has a light 1–2px border, and a scaled, half-pixel-
@@ -483,7 +485,7 @@ const Hero = memo(function Hero({ game, flip, heroScale, wheelSizePct, layout, l
         }}
       />
       {/* Darkens the bottom for the text there; the top layout has its art there instead. */}
-      {!top && <div style={{ position: "absolute", inset: 0, background: HERO_BOTTOM_VIGNETTE, pointerEvents: "none" }} />}
+      {!top && <div style={{ position: "absolute", inset: 0, background: bottom ? HERO_BOTTOM_VIGNETTE : `${HERO_TOP_SHADE}, ${HERO_BOTTOM_VIGNETTE}`, pointerEvents: "none" }} />}
     </>
   );
 });
