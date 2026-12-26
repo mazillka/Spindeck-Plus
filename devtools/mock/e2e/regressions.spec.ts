@@ -35,6 +35,17 @@ test("a rival plugin that also keeps its patch last: Spindeck stops swapping, no
   expect(errors.filter((e) => REACT_BREAKAGE.test(e))).toEqual([]);
 });
 
+test("installed and uninstalled while the home is open: the change shows at once", async ({ page }) => {
+  await open(page, undefined, "?late");
+  await expect(page.locator(".recent-row")).toBeVisible();
+  await expect(page.locator("[data-spindeck-root]")).toHaveCount(0);
+  await page.evaluate(() => (window as any).mock.install());
+  await expect(page.locator("[data-spindeck-root]")).toBeVisible();
+  await page.evaluate(() => (window as any).mock.unload());
+  await expect(page.locator("[data-spindeck-root]")).toHaveCount(0);
+  await expect(page.locator(".recent-row")).toBeVisible();
+});
+
 test("unload without React unmounting: everything done to Steam's UI is undone", async ({ page }) => {
   await open(page);
   await homeReady(page);
