@@ -1,5 +1,49 @@
 # Release notes
 
+## 1.5.0
+
+### What's new in 1.5.0
+
+The first stable release of **Spindeck Plus**, a fork of [Spindeck by justinca92](https://github.com/justinca92/spindeck). It covers everything since Spindeck 1.4.1, including both 1.5.0 previews, and makes vibration and the ≡ menu work again on Steam's December 2026 update.
+
+**Coming from Spindeck, or a 1.5.0 preview? Install this zip by hand, once (below), then uninstall Spindeck.** Decky sees Spindeck Plus as a separate plugin, and both replace the home screen. Your Spindeck settings don't carry over, so note the ones you want to keep. From here on, **Check for updates** finds new versions and keeps your settings.
+
+**New**
+- 🎡 **More places for the wheel.** Display → **Wheel position** adds the opposite screen edge, the bottom centre and the top corner. A new slider moves the wheel's centre in the bottom and top positions.
+- 🎮 **Ⓐ can launch the game.** Turn on **Ⓐ launches the game** in Wheel controls: Ⓐ starts the selected game and Ⓧ opens its page. A game that isn't installed opens its page instead. Off by default.
+- 👆 **Touch.** Tap a game on the wheel to select it. Tap the selected one to do what Ⓐ does.
+- 🌍 **Eight more languages:** Deutsch, Français, Español, Português (Brasil), Русский, Українська, 日本語 and 简体中文, picked from Steam's language or chosen in the panel.
+- ⬇️ **Games that aren't installed** carry a small download badge.
+- 📰 **▼ What's New** is now shown in Steam's button bar, so Steam's own news and friends sections are easy to find.
+- 🧪 **Update channel.** Next to **Check for updates** you can pick **Stable** (the default) or **Pre-release** to get early versions.
+
+**Changed**
+- 🖼️ **Bigger backgrounds** when the wheel is on a side. The art starts at the top of the screen and fades out softly. Its sides are cropped a little. Prefer an older look? Turn on **Hero art v1.3.0 style**.
+- ⚙️ **A clearer panel.** Settings are grouped by what they change, every setting has an icon, and dropdowns sit under their label so you can read the whole choice.
+- 🔄 **The wheel notices library changes.** A game you install, uninstall or play shows up when you come back to the home screen, and the wheel stays on the game you were on.
+- 🔠 **Game title size** now also changes the big title and the info line under it. Nothing changes if you left it at the default.
+- 🔒 **Safer updates from the panel.** They install only from this project's GitHub releases, and only with GitHub's checksum, which Decky verifies.
+
+**Fixed**
+- 📳 **Vibration and the ≡ game menu** work again on Steam's December 2026 update, and no longer stay off when Steam is slow to start.
+- 🏠 **The wheel appears right after installing**, and goes away right after uninstalling.
+- 💾 **Settings are safer.** A failed read no longer replaces them with the defaults, and text typed in the panel is saved even when you close Quick Access right away.
+- 🌀 If Steam's trackpad input can't be used, circle input switches itself off instead of leaving the trackpad acting as Ⓑ or opening the Steam menu.
+- 🫙 A list with no games no longer drops you back to Steam's home. The wheel says it's empty and where to pick another list.
+- ✍️ The text in the corner stays above Steam's button bar, and long text no longer runs over the wheel.
+- 🎲 Changing the list while the Ⓨ roulette spins no longer leaves the wheel blank.
+- 🔁 L1 / R1 no longer flash another game's art.
+- ⚡ Less work in the background and while the wheel turns.
+
+**Install:** Decky → Developer → Install Plugin from URL →
+https://github.com/mazillka/spindeck/releases/download/v1.5.0/spindeckplus-1.5.0.zip
+
+New here? See the [README](https://github.com/mazillka/spindeck#readme) for the full feature list.
+
+---
+Tested on a Steam Deck in game mode.
+Free and open source, based on [Spindeck by justinca92](https://github.com/justinca92/spindeck).
+
 ## 1.5.0-rc.2
 
 ### What's new in 1.5.0-rc.2 (pre-release)
