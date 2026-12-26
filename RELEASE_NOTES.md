@@ -1,5 +1,53 @@
 # Release notes
 
+## 1.5.0-rc.2
+
+### What's new in 1.5.0-rc.2 (pre-release)
+
+The second preview of 1.5.0, and the first version that gets its updates from [mazillka/spindeck](https://github.com/mazillka/spindeck). It makes vibration and the ≡ menu work again on Steam's December 2026 update.
+
+**Coming from 1.4.1 or 1.5.0-rc.1? Install this zip by hand, once (below).** Those versions look for updates in the old place. Installing by hand resets Spindeck's settings, so note the ones you want to keep. From here on, **Check for updates** finds new versions here and keeps your settings; set **Update channel** to **Pre-release** to get early ones like this.
+
+**New**
+- 🎡 **More places for the wheel.** Display → **Wheel position** adds the opposite screen edge, the bottom centre and the top corner. A new slider moves the wheel's centre in the bottom and top positions.
+- 👆 **Touch.** Tap a game on the wheel to select it. Tap the selected one to do what Ⓐ does.
+- ⬇️ **Games that aren't installed** carry a small download badge.
+- 📰 **▼ What's New** is now shown in Steam's button bar, so Steam's own news and friends sections are easy to find.
+
+**Changed**
+- 🖼️ **Bigger backgrounds** when the wheel is on a side. The art starts at the top of the screen and fades out softly, without the blurred strips above and below it. Its sides are cropped a little. Prefer an older look? Turn on **Hero art v1.3.0 style**.
+- 🔠 **Game title size** now also changes the big title and the info line under it. Nothing changes if you left it at the default.
+- ⚙️ **A clearer panel.** Dropdowns sit under their label so you can read the whole choice, and the size captions name the real defaults.
+
+**Fixed**
+- 📳 **Vibration and the ≡ game menu** work again on Steam's December 2026 update.
+- 🏠 **The wheel appears right after installing**, and goes away right after uninstalling. Before, you had to leave the home screen and come back.
+- 💾 **Settings are safer.** A failed read no longer replaces them with the defaults, and an update from the panel doesn't start if they can't be protected.
+- 🫙 A list with no games no longer drops you back to Steam's home. The wheel says it's empty and where to pick another list.
+- ✍️ The text in the corner stays above Steam's button bar, and long text no longer runs over the wheel.
+- 🎲 Changing the list while the Ⓨ roulette spins no longer leaves the wheel blank.
+- 🔁 L1 / R1 no longer flash another game's art.
+- 🔄 A library change during the roulette, or right after another one, is no longer missed.
+- 🌍 The default bottom text follows the language you pick.
+
+**Under the hood**
+- Less work while the wheel turns, and fewer scans of Steam's top bar.
+- Browser tests now run on every change.
+
+**Try it on your Deck**
+- Rub the trackpad in a circle: can you feel the clicks, and does the strength slider change them?
+- Press ≡ on a game, then Ⓑ.
+- Change a setting, restart the Deck and check it's still there.
+- Try each **Wheel position**, and a TV if you have one.
+- Look through the new backgrounds: is anything important cropped?
+
+**Install:** Decky → Developer → Install Plugin from URL →
+https://github.com/mazillka/spindeck/releases/download/v1.5.0-rc.2/spindeck-1.5.0-rc.2.zip
+
+---
+Pre-release: tried on a Steam Deck in game mode. Not yet confirmed: how the vibration feels, and a TV.
+Free and open source, based on [Spindeck by justinca92](https://github.com/justinca92/spindeck).
+
 ## 1.5.0-rc.1
 
 ### What's new in 1.5.0-rc.1 (pre-release)

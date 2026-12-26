@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.0-rc.2 — 2026-12-26
 
 ### Added
 - **Touch:** tapping a game on the wheel selects it; tapping the selected one does what Ⓐ does.
