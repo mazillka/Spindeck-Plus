@@ -47,8 +47,8 @@ jobs:
         env:
           INSTALLED: ${{ steps.install.outcome }}
         run: |
-          zip=$(ls spindeck-*.zip)
-          # Not named spindeck-*.zip: the updater picks the release asset by that name.
+          zip=$(ls spindeckplus-*.zip)
+          # Not named spindeckplus-*.zip: the updater picks the release asset by that name.
           report="ClamAV-scan-${GITHUB_REF_NAME}.txt"
           status=0
           if [[ "$INSTALLED" == success ]]; then
@@ -98,7 +98,7 @@ jobs:
         env:
           VT_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
         run: |
-          zip=$(ls spindeck-*.zip)
+          zip=$(ls spindeckplus-*.zip)
           sha=$(sha256sum "$zip" | cut -d' ' -f1)
           url="https://www.virustotal.com/gui/file/${sha}"
           echo "url=$url" >> "$GITHUB_OUTPUT"
@@ -150,7 +150,7 @@ jobs:
         env:
           MD_API_KEY: ${{ secrets.METADEFENDER_API_KEY }}
         run: |
-          zip=$(ls spindeck-*.zip)
+          zip=$(ls spindeckplus-*.zip)
           if [[ -z "$MD_API_KEY" ]]; then
             echo "::notice::METADEFENDER_API_KEY isn't set, so the zip wasn't uploaded to MetaDefender."
             echo "result=skipped" >> "$GITHUB_OUTPUT"

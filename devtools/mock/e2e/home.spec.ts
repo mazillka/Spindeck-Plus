@@ -9,7 +9,7 @@ const onWheel = (page: Page) => expect(slider(page)).toHaveAttribute("style", /t
 const focused = (page: Page) => page.evaluate(() => document.activeElement?.textContent?.trim() ?? "");
 const tabRow = (page: Page) => page.locator(".tab-row");
 const header = (page: Page) => page.locator(".steam-header");
-const BAR = "rgba(0, 0, 0, 0.5)"; // the mock's Steam bar look, which Spindeck learns and copies
+const BAR = "rgba(0, 0, 0, 0.5)"; // the mock's Steam bar look, which Spindeck Plus learns and copies
 
 async function toSections(page: Page) {
   await homeReady(page);

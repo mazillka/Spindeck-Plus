@@ -153,7 +153,7 @@ export async function initSettings() {
     fileRead = true;
     if (needsSave) backendSet(current).catch(() => {});
   } catch (e) {
-    console.error("[Spindeck] failed to load settings", e);
+    console.error("[Spindeck Plus] failed to load settings", e);
   }
   loaded = true;
   emit();
@@ -179,7 +179,7 @@ async function save() {
   // The read failed at start: writing now would replace the user's file with defaults.
   if (!fileRead) await initSettings();
   if (!fileRead) return;
-  backendSet(current).catch((e) => console.error("[Spindeck] failed to save settings", e));
+  backendSet(current).catch((e) => console.error("[Spindeck Plus] failed to save settings", e));
 }
 
 const subscribe = (l: () => void) => (listeners.add(l), () => void listeners.delete(l));

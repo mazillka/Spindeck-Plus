@@ -65,7 +65,7 @@ export const uk: Strings = {
   colors: ["Синій Steam", "Фіолетовий", "Рожевий", "Червоний", "Помаранчевий", "Жовтий", "Зелений", "М'ятний", "Білий"],
   defaultOwner: "Мій Steam Deck",
   noGames: "Немає ігор для показу",
-  noGamesHint: "Виберіть інший список у швидкому доступі (…) → Spindeck",
+  noGamesHint: "Виберіть інший список у швидкому доступі (…) → Spindeck Plus",
   letterCount: "Ігор: {n}",
   milestone: (n: string) => `🎉 Обертів колеса: ${n}!`,
   odometer: (n: string) => `🌀 Усього обертів: ${n}`,

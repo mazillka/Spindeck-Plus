@@ -65,7 +65,7 @@ export const ru: Strings = {
   colors: ["Синий Steam", "Фиолетовый", "Розовый", "Красный", "Оранжевый", "Жёлтый", "Зелёный", "Мятный", "Белый"],
   defaultOwner: "Мой Steam Deck",
   noGames: "Нет игр для показа",
-  noGamesHint: "Выберите другой список в быстром доступе (…) → Spindeck",
+  noGamesHint: "Выберите другой список в быстром доступе (…) → Spindeck Plus",
   letterCount: "Игр: {n}",
   milestone: (n: string) => `🎉 Оборотов колеса: ${n}!`,
   odometer: (n: string) => `🌀 Всего оборотов: ${n}`,

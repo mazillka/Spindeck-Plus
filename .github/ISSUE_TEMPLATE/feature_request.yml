@@ -1,11 +1,11 @@
 name: Feature request
-description: Suggest an idea or improvement for Spindeck.
+description: Suggest an idea or improvement for Spindeck Plus.
 labels: [enhancement]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: What would you like Spindeck to do?
+      label: What would you like Spindeck Plus to do?
       description: The problem it solves or what it would make easier.
     validations:
       required: true

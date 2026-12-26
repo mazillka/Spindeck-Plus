@@ -1,7 +1,11 @@
 {
-  "name": "spindeck",
+  "name": "spindeck-plus",
   "version": "1.5.0-rc.2",
   "description": "Rotary-wheel game launcher for Steam Deck with personalized title",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mazillka/spindeck"
+  },
   "type": "module",
   "scripts": {
     "build": "bun build/build.ts",

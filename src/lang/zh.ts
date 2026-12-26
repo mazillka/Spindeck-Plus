@@ -64,7 +64,7 @@ export const zh: Strings = {
   colors: ["Steam 蓝", "紫色", "粉色", "红色", "橙色", "黄色", "绿色", "薄荷绿", "白色"],
   defaultOwner: "我的 Steam Deck",
   noGames: "没有可显示的游戏",
-  noGamesHint: "在快速访问 (…) → Spindeck 中选择其他列表",
+  noGamesHint: "在快速访问 (…) → Spindeck Plus 中选择其他列表",
   letterCount: "{n} 款游戏",
   milestone: (n: string) => `🎉 转盘已转 ${n} 圈！`,
   odometer: (n: string) => `🌀 累计转动：${n} 圈`,

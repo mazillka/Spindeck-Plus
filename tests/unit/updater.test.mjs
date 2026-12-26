@@ -8,8 +8,8 @@ globalThis.backend = { prepare_update: async () => true };
 const { newer, checkNow, useUpdateCheck, startUpdate } = await import("../../src/updater.ts");
 
 const DIGEST = "a".repeat(64);
-const ZIP = "https://github.com/mazillka/spindeck/releases/download/v1.5.0/spindeck-1.5.0.zip";
-function release({ tag = "v1.5.0", assets = [{ name: "spindeck-1.5.0.zip", browser_download_url: ZIP, digest: `sha256:${DIGEST}` }], ok = true } = {}) {
+const ZIP = "https://github.com/mazillka/spindeck/releases/download/v1.5.0/spindeckplus-1.5.0.zip";
+function release({ tag = "v1.5.0", assets = [{ name: "spindeckplus-1.5.0.zip", browser_download_url: ZIP, digest: `sha256:${DIGEST}` }], ok = true } = {}) {
   globalThis.fetch = async () => ({ ok, status: ok ? 200 : 403, json: async () => ({ tag_name: tag, assets, html_url: "https://github.com/x" }) });
 }
 
@@ -58,7 +58,7 @@ test("check: API error or no plugin zip → error", async () => {
 const rel = (tag, extra = {}) => ({
   tag_name: tag,
   html_url: `https://github.com/mazillka/spindeck/releases/tag/${tag}`,
-  assets: [{ name: `spindeck-${tag.slice(1)}.zip`, browser_download_url: `https://github.com/mazillka/spindeck/releases/download/${tag}/spindeck-${tag.slice(1)}.zip`, digest: `sha256:${DIGEST}` }],
+  assets: [{ name: `spindeckplus-${tag.slice(1)}.zip`, browser_download_url: `https://github.com/mazillka/spindeck/releases/download/${tag}/spindeckplus-${tag.slice(1)}.zip`, digest: `sha256:${DIGEST}` }],
   ...extra,
 });
 function serve(latest, list) {
@@ -101,7 +101,7 @@ const info = { version: "1.5.0", url: ZIP, hash: DIGEST, page: "" };
 test("update: hands Decky the zip with its hash, after marking the update", async () => {
   const installs = decky();
   assert.equal(await startUpdate(info), true);
-  assert.deepEqual(installs, [["utilities/install_plugin", ZIP, "Spindeck", "1.5.0", DIGEST, 2]]);
+  assert.deepEqual(installs, [["utilities/install_plugin", ZIP, "Spindeck Plus", "1.5.0", DIGEST, 2]]);
   assert.deepEqual(calls.map(([n]) => n), ["prepare_update"], "settings protected before the uninstall");
 });
 
@@ -113,8 +113,8 @@ test("update: refused without a digest (Decky would skip its check)", async () =
 
 test("update: refused from anywhere but this repo's releases", async () => {
   const installs = decky();
-  assert.equal(await startUpdate({ ...info, url: "https://example.com/spindeck-1.5.0.zip" }), false);
-  assert.equal(await startUpdate({ ...info, url: "https://github.com/someone/spindeck/releases/download/v1/spindeck-1.5.0.zip" }), false);
+  assert.equal(await startUpdate({ ...info, url: "https://example.com/spindeckplus-1.5.0.zip" }), false);
+  assert.equal(await startUpdate({ ...info, url: "https://github.com/someone/spindeck/releases/download/v1/spindeckplus-1.5.0.zip" }), false);
   assert.deepEqual(installs, []);
 });
 

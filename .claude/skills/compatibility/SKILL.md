@@ -1,6 +1,6 @@
 ---
 name: compatibility
-description: Keep Spindeck working for existing users across updates - their saved settings, the self-update path from older releases, and the Steam and Decky versions they run. Use before changing settings keys or defaults, release asset names or tags, the updater, the plugin name, or anything else an installed or older Spindeck depends on.
+description: Keep Spindeck Plus working for existing users across updates - their saved settings, the self-update path from older releases, and the Steam and Decky versions they run. Use before changing settings keys or defaults, release asset names or tags, the updater, the plugin name, or anything else an installed or older Spindeck Plus depends on.
 ---
 
 # Backward compatibility
@@ -12,8 +12,8 @@ People update from any older release (or never update) and keep their settings. 
 | Surface | Where | Rule |
 | --- | --- | --- |
 | Saved settings | `main.py` stores them; `initSettings()` in `src/settings.ts` merges `DEFAULTS` + the saved file and keeps only keys this version knows | A new key gets a default in `DEFAULTS`. Never rename a key or change what a value means: the next load drops the old key and the user's choice is gone. To change an existing default for saved settings, bump `settingsVersion` and add a `v < N` migration that only moves values still on the old default. |
-| Self-update | `src/updater.ts`; `release.yml` | Every older release finds updates by `releases/latest` (stable) or the release list (pre-release), the asset regex `/^spindeck-.*\.zip$/`, GitHub's `sha256:` digest and `DOWNLOAD_PREFIX`. Never rename the asset, drop the digest, change the `vX.Y.Z` / `vX.Y.Z-rc.N` tag scheme, or move the repo without a redirect. |
-| Plugin identity | `name` in `plugin.json` and `package.json`, the zip's top folder `spindeck/` (`scripts/package.sh`) | Decky keys a plugin by name and folder. Renaming makes a new plugin: existing installs don't update to it and lose their settings. Needs the user's OK. |
+| Self-update | `src/updater.ts`; `release.yml` | Every older release finds updates by `releases/latest` (stable) or the release list (pre-release), the asset regex `/^spindeckplus-.*\.zip$/`, GitHub's `sha256:` digest and `DOWNLOAD_PREFIX`. Never rename the asset, drop the digest, change the `vX.Y.Z` / `vX.Y.Z-rc.N` tag scheme, or move the repo without a redirect. |
+| Plugin identity | `name` in `plugin.json` and `package.json`, the zip's top folder `spindeck-plus/` (`scripts/package.sh`) | Decky keys a plugin by name and folder. Renaming makes a new plugin: existing installs don't update to it and lose their settings. Needs the user's OK. |
 | Steam internals | `games.ts`, `homePatch.tsx`, `WheelPage.tsx` | Not a public API. Wrap every access in try/catch and fall back to Steam's own home (AGENTS.md, Rules). |
 | Decky Loader | `@decky/api`, `@decky/ui`, `utilities/install_plugin` | Check a route or API exists in the Decky versions people run (decky-loader's `utilities.py`, `browser.py`) before relying on it. |
 

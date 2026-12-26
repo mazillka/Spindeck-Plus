@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Notes for coding agents working on Spindeck, a [Decky Loader](https://decky.xyz) plugin that replaces the Steam Deck home screen with a rotary-wheel game launcher. User-facing docs: [README.md](README.md).
+Notes for coding agents working on Spindeck Plus, a [Decky Loader](https://decky.xyz) plugin that replaces the Steam Deck home screen with a rotary-wheel game launcher. User-facing docs: [README.md](README.md).
 
 ## Layout
 
@@ -30,7 +30,7 @@ npm run test:backend   # backend tests (main.py)
 npm run test:e2e       # smoke + E2E in the browser mock (first: npm install + npx playwright install chromium in devtools/mock)
 npm run mock           # the mock at http://localhost:5190, for trying UI changes without a Deck
 bun build/build.ts     # → dist/index.js
-./scripts/package.sh   # → release/spindeck-<version>.zip
+./scripts/package.sh   # → release/spindeckplus-<version>.zip
 ```
 
 CI runs the typecheck, the unit and backend tests, the build and the E2E suite on every push and PR.

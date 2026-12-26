@@ -53,7 +53,8 @@ export function newer(a: string, b: string) {
 /** One GitHub release as an update, or null if it has no plugin zip. */
 function toInfo(rel: any): UpdateInfo | null {
   const version = String(rel?.tag_name ?? "").replace(/^v/i, "");
-  const asset = (rel?.assets ?? []).find((a: any) => /^spindeck-.*\.zip$/i.test(String(a?.name ?? "")));
+  // Not "spindeck-…": 1.5.0-rc.2 (still named Spindeck) would offer it, and Decky can't update into another name.
+  const asset = (rel?.assets ?? []).find((a: any) => /^spindeckplus-.*\.zip$/i.test(String(a?.name ?? "")));
   if (!version || !asset?.browser_download_url) return null;
   // GitHub reports each asset's digest ("sha256:…"); Decky verifies the zip against it.
   const hash = /^sha256:([0-9a-f]{64})$/i.exec(String(asset.digest ?? ""))?.[1] ?? "";
@@ -115,7 +116,7 @@ export async function startUpdate(info: UpdateInfo): Promise<boolean> {
     return false;
   }
   try {
-    await backend.call("utilities/install_plugin", info.url, "Spindeck", info.version, info.hash, INSTALL_TYPE_UPDATE);
+    await backend.call("utilities/install_plugin", info.url, "Spindeck Plus", info.version, info.hash, INSTALL_TYPE_UPDATE);
     return true;
   } catch (e) {
     debug("update", "install request failed", e);

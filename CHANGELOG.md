@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- **New name: Spindeck Plus.** The plugin, its folder and page (`spindeck-plus`) and the release zip (`spindeckplus-<version>.zip`) are renamed, and `package.json` names this repository, so it no longer clashes with the original Spindeck. Decky treats it as a new plugin: install it by hand once and uninstall Spindeck; settings are not carried over.
+
 ## 1.5.0-rc.2 — 2026-12-26
 
 ### Added

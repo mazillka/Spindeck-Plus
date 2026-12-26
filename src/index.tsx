@@ -39,7 +39,7 @@ import {
   useSettingsLoaded,
 } from "./settings";
 
-const ROUTE = "/spindeck";
+const ROUTE = "/spindeck-plus";
 
 /**
  * Text field that keeps its own state while you type (so the panel doesn't
@@ -422,7 +422,7 @@ function QuickAccessPanel() {
         </PanelSectionRow>
         <PanelSectionRow>
           <div style={{ padding: "6px 0 2px", fontSize: 12, lineHeight: 1.6, color: "#8b929a", textAlign: "center" }}>
-            <div>Spindeck v{PLUGIN_VERSION}</div>
+            <div>Spindeck Plus v{PLUGIN_VERSION}</div>
             {s.odometerTurns >= 1 && <div>{t.odometer(Math.floor(s.odometerTurns).toLocaleString())}</div>}
           </div>
         </PanelSectionRow>
@@ -487,7 +487,7 @@ export default definePlugin(() => {
   routerHook.addRoute(
     ROUTE,
     () => (
-      <SafeBoundary fallback={<div style={{ padding: 48, color: "#ccc" }}>Spindeck: something went wrong.</div>}>
+      <SafeBoundary fallback={<div style={{ padding: 48, color: "#ccc" }}>Spindeck Plus: something went wrong.</div>}>
         <WheelPage mode="page" />
       </SafeBoundary>
     ),
@@ -496,10 +496,10 @@ export default definePlugin(() => {
 
   installHomePatch();
   return {
-    name: "Spindeck",
-    titleView: <div className={staticClasses.Title}>Spindeck</div>,
+    name: "Spindeck Plus",
+    titleView: <div className={staticClasses.Title}>Spindeck Plus</div>,
     content: (
-      <SafeBoundary fallback={<div style={{ padding: 16, color: "#ccc" }}>Spindeck: settings failed to load.</div>}>
+      <SafeBoundary fallback={<div style={{ padding: 16, color: "#ccc" }}>Spindeck Plus: settings failed to load.</div>}>
         <QuickAccessPanel />
       </SafeBoundary>
     ),

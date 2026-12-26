@@ -1,4 +1,4 @@
-// UI language: Steam's own UI language when Spindeck has it (see LANGS),
+// UI language: Steam's own UI language when Spindeck Plus has it (see LANGS),
 // English otherwise — or forced by the "Language" setting. Also decides
 // whether the Hangul keypad is offered (Korean only).
 import { useSyncExternalStore } from "react";
