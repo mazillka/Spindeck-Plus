@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- **The repository is now `mazillka/Spindeck-Plus`.** The updater, the links and `package.json` use the new address. 1.5.0 finds the next version, but its **Update** button refuses the new download address and points to installing by hand.
+- New README, screenshots, demo and promo images, taken on a Steam Deck.
+
 ## 1.5.0 — 2026-12-26
 
 ### Changed
