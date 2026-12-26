@@ -28,6 +28,7 @@
 - **Steam re-rendering its whole home** while the sections are shown: the new recent row is hidden too and the sections are put back in place (checked every `HEADER_REAPPLY_MS`). Before, the band stretched over the unhidden row.
 
 ### Changed
+- **Hero art (side layouts):** starts at the top of the screen and is about 30 % taller, so the blurred strips above and below it are gone. The extra width is cropped, mostly on the wheel's side. "Hero art v1.3.0 style" and the other layouts are unchanged.
 - **Wheel animation:** `WheelRing` renders only when the set of games on it changes (a step, or the motion passing a whole game); each frame in between writes the capsules' transform, z-index and opacities directly.
 - **Top bar scan:** a `TreeWalker` skips Spindeck's own layer, and Steam's home inside it, as one subtree. The full re-scan runs every 15 s instead of 5 s, and still at once when a known bar element leaves the page.
 - **`dist/` is no longer committed:** the release workflow builds it, and `bun build/build.ts` locally.

@@ -232,3 +232,16 @@ test("panel: the size captions name the real defaults", async ({ page }) => {
   await expect(page.locator(".qam").getByText("120 = default")).toBeVisible();
   await expect(page.locator(".qam").getByText("70 = default")).toBeVisible();
 });
+
+test("side layouts: the art starts at the top of the screen, on the side away from the wheel, with no strip above it", async ({ page }) => {
+  for (const [layout, side] of [["side", "right"], ["opposite", "left"]] as const) {
+    await open(page, { layout });
+    await wheelReady(page);
+    const art = (await page.locator("img.dw-hero").last().boundingBox())!;
+    const width = page.viewportSize()!.width;
+    expect(art.y, layout).toBeLessThanOrEqual(0);
+    expect(art.width / art.height, layout).toBeCloseTo(2.4, 1);
+    if (side === "right") expect(art.x + art.width, layout).toBeGreaterThanOrEqual(width);
+    else expect(art.x, layout).toBeLessThanOrEqual(0);
+  }
+});

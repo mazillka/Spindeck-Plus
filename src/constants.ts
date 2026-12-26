@@ -79,8 +79,6 @@ export const BOOT_FOCUS_CLAIMS_MS = [150, 600, 1500, 3000];
 /** While the wheel screen is shown, check this often that gamepad focus isn't lost or stuck on Steam's hidden home. */
 export const FOCUS_WATCH_MS = 1000;
 
-/** Hero art's vertical centre, % of screen height (50 = centred). */
-export const HERO_CENTER_PCT = 38;
 /** Dark fade along the bottom so the game info and corner text stay readable over the art. */
 export const HERO_BOTTOM_VIGNETTE =
   "linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.75) 18%, rgba(0,0,0,0.35) 36%, transparent 55%)";
@@ -90,7 +88,13 @@ export const HERO_SHIFT_PCT = 3;
 export const HERO_FADE_WIDTH = 0.22;
 /** Pixels trimmed off every edge of the sharp hero art (hides thin light borders / edge seams). */
 export const HERO_EDGE_CLIP_PX = 3;
-/** Far blurred backdrop = the sharp hero art's box enlarged evenly around its centre (fills the screen above it). */
+/** Side layout: the art's shape. Taller than a hero image (HERO_ASPECT), so its sides are cropped and it fills more of the screen. */
+export const HERO_SIDE_ASPECT = 2.4;
+/** Side layout: how much of that crop comes off the wheel side (100 = all of it), so logos near the screen edge lose little. */
+export const HERO_CROP_WHEEL_SIDE_PCT = 70;
+/** Side layout: light shade along the top, so Steam's status icons stay readable over bright art. */
+export const HERO_TOP_SHADE = "linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, transparent 16%)";
+/** Far blurred backdrop = the sharp hero art's box enlarged evenly from its anchor (fills the screen around it). */
 export const HERO_BG_SCALE = 1.7;
 /** Black vignette on the wheel side: dark up to the wheel's ring, fading out over this much of the screen width beyond it. */
 export const WHEEL_VIGNETTE_WIDTH = 0.3;
