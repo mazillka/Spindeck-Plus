@@ -62,12 +62,15 @@ export function loadGames(installedOnly: boolean, sort: "recent" | "alpha" | "pl
   }
 }
 
+/** A collection's games without the ones hidden in Steam: `allApps` still has those, `visibleApps` doesn't. */
+const shownApps = (c: any): any[] => c?.visibleApps ?? c?.allApps ?? [];
+
 function readGames(installedOnly: boolean, sort: "recent" | "alpha" | "playtime"): GameEntry[] {
   const coll =
     collectionStore?.GetCollection?.("type-games") ??
     collectionStore?.allGamesCollection ??
     collectionStore?.allAppsCollection;
-  return toEntries(coll?.allApps ?? [], installedOnly, sort);
+  return toEntries(shownApps(coll), installedOnly, sort);
 }
 
 /** A Steam collection (Favorites or one of the user's own) the wheel can show with L1/R1. */
@@ -81,13 +84,12 @@ export interface CollectionInfo {
 export function listCollections(): CollectionInfo[] {
   try {
     const out: CollectionInfo[] = [];
-    const size = (c: any) => (c?.allApps ?? c?.visibleApps ?? []).length;
     const fav = collectionStore?.GetCollection?.("favorite");
-    if (fav) out.push({ id: "favorite", name: fav.displayName || "Favorites", count: size(fav) });
+    if (fav) out.push({ id: "favorite", name: fav.displayName || "Favorites", count: shownApps(fav).length });
     const user: any[] = collectionStore?.userCollections ?? [];
     for (const c of user) {
       if (!c?.id || c.id === "favorite" || c.id === "hidden" || out.some((o) => o.id === c.id)) continue;
-      out.push({ id: String(c.id), name: c.displayName || String(c.id), count: size(c) });
+      out.push({ id: String(c.id), name: c.displayName || String(c.id), count: shownApps(c).length });
     }
     return out;
   } catch {
@@ -99,7 +101,7 @@ export function listCollections(): CollectionInfo[] {
 export function loadCollectionGames(id: string, sort: "recent" | "alpha" | "playtime"): GameEntry[] {
   try {
     const c = collectionStore?.GetCollection?.(id);
-    return toEntries(c?.allApps ?? c?.visibleApps ?? [], false, sort);
+    return toEntries(shownApps(c), false, sort);
   } catch {
     return [];
   }

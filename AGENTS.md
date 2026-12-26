@@ -17,8 +17,9 @@ Notes for coding agents working on Spindeck Plus, a [Decky Loader](https://decky
 - `typecheck/` — offline type stubs for Decky/React
 - `tests/unit/` — unit tests on `src/*.ts` (`node --test`, no dependencies); `tests/py/` — backend tests ([tests/README.md](tests/README.md))
 - `devtools/mock/` — the plugin + real `main.py` in a browser stand-in for Steam / Decky, and the Playwright smoke + E2E tests ([its README](devtools/mock/README.md))
+- `devtools/deck/` — installs a build on a real Steam Deck and tests it there with the D-pad ([its README](devtools/deck/README.md))
 - `build/` — offline bun build with shims (no `npm install` needed)
-- `.github/workflows/` — `ci.yml` (every push / PR), `codeql.yml` (code scanning), `dependency-review.yml` (PRs), `release.yml` (`v*` tags; virus-scans the zip with `scan.yml`: ClamAV always, VirusTotal / MetaDefender when the `VIRUSTOTAL_API_KEY` / `METADEFENDER_API_KEY` secrets are set)
+- `.github/workflows/` — `ci.yml` (every push / PR), `codeql.yml` (code scanning), `dependency-review.yml` (PRs), `actionlint.yml` (workflow lint), `release.yml` (`v*` tags; virus-scans the zip with `scan.yml`: ClamAV always, VirusTotal / MetaDefender when the `VIRUSTOTAL_API_KEY` / `METADEFENDER_API_KEY` secrets are set)
 - `.claude/skills/` — `compatibility`, `localization`, `test-hygiene`, `update-dependencies`, `plan-then-implement`, `token-efficiency`
 
 ## Commands
@@ -50,7 +51,7 @@ CI runs the typecheck, the unit and backend tests, the build and the E2E suite o
 - Steam only scrolls to follow focus: text above a panel's first focusable control is unreachable by controller. Wrap it in `<Focusable onActivate={() => {}}>` so D-pad up can land on it.
 - Every new user-facing string goes in all 10 languages in `src/lang/*.ts`: add it to `ko.ts` first (its type is `Strings`, so `tsc` then fails on every file still missing the key). Reuse an existing string when the text already exists; keep the info-line strings uppercase where the script has case.
 - Type-only imports say so (`import { type Lang } …`, `import type …`): the unit tests load `src/*.ts` through Node's type stripping, which can't tell a type from a value.
-- Check UI changes on real Steam Deck hardware before a release; the browser tests stub Steam.
+- Check UI changes on real Steam Deck hardware before a release (`devtools/deck/`); the browser tests stub Steam.
 
 ### Decky Loader
 

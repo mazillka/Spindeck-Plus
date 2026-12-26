@@ -1,10 +1,15 @@
 # Changelog
 
-## Unreleased
+## 1.5.1 — 2026-12-26
+
+### Fixed
+- **Hidden games** were listed in the whole library and in collections: `allApps` includes them. The wheel and the collection counts now read `visibleApps`.
 
 ### Changed
 - **The repository is now `mazillka/Spindeck-Plus`.** The updater, the links and `package.json` use the new address. 1.5.0 finds the next version, but its **Update** button refuses the new download address and points to installing by hand.
 - New README, screenshots, demo and promo images, taken on a Steam Deck.
+- **Release workflow:** the registry's release check runs on the zip before it's published, and the zip gets a signed build attestation.
+- **Deck tests:** `devtools/deck/` installs a build on a Steam Deck and tests it there with the D-pad alone. `actionlint` checks the workflows.
 
 ## 1.5.0 — 2026-12-26
 
