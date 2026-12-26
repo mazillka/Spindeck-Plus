@@ -221,6 +221,18 @@ const ui = {
     record("showContextMenu", el.props?.overview?.appid, options);
     setLayer("menu", el);
   },
+  Router: {
+    WindowStore: {
+      GamepadUIMainWindowInstance: {
+        m_history: {
+          get location() {
+            return { pathname: layers.route, search: "", hash: "", state: null };
+          },
+          replace: (p) => (navRev++, setLayer("route", p)),
+        },
+      },
+    },
+  },
   Navigation: {
     Navigate: (p) => (record("navigate", p), go(p)),
     NavigateBack: () => (record("navigateBack"), back()),
@@ -392,6 +404,7 @@ const useRouter = () => {
 const Recents = React.memo(function Recents() {
   return apps.slice(0, 6).map((a) => <button key={a.appid}>{a.display_name}</button>);
 });
+let navRev = 0; // bumped when Steam's address changes, even to the same one
 let homeRev = 0; // bumped by mock.rerenderHome(): Steam replacing its home's elements
 const SteamHome = React.memo(function SteamHome() {
   if (params.has("flat"))
@@ -436,7 +449,10 @@ function PatchedRoute({ path, children }) {
     next[IS_PATCHED] = true;
     child = next;
   }
-  return child;
+  // Like Steam: an open route keeps what it drew until the address changes.
+  const drawn = React.useRef({ rev: -1 });
+  if (drawn.current.rev !== navRev) drawn.current = { rev: navRev, child };
+  return drawn.current.child;
 }
 
 // ───────────── Other plugins patching the home (regression tests) ─────────────
@@ -613,15 +629,18 @@ window.mock = {
   sgdbHits: 0,
   rivalMoves: 0,
   /** Steam re-rendering its home: every element of it is replaced. */
-  rerenderHome: () => (homeRev++, notify()),
+  rerenderHome: () => (homeRev++, navRev++, notify()),
   /** Decky unloading the plugin: onDismount only, React is NOT unmounted (Decky doesn't guarantee it). */
   unload: () => plugin.onDismount(),
+  /** With ?late: install Spindeck while Steam's home is already open. */
+  install: () => (plugin = loadPlugin(), undefined),
 };
 
 // Plugins load in either order; Decky re-renders the router when patches change.
 const sgdb = params.get("sgdb");
 if (sgdb === "first") routerHook.addPatch("/library/home", steamGridDbPatch);
-const plugin = (await import("./plugin.js")).default();
+const loadPlugin = (await import("./plugin.js")).default;
+let plugin = params.has("late") ? { titleView: null, content: null, onDismount() {} } : loadPlugin();
 if (sgdb === "last") routerHook.addPatch("/library/home", steamGridDbPatch);
 if (params.has("rival")) routerHook.addPatch("/library/home", rivalPatch);
 createRoot(document.getElementById("root")).render(<Shell plugin={plugin} />);

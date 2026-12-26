@@ -9,6 +9,7 @@
 - **Wheel positions:** Display → Wheel position adds Side (opposite edge), Bottom (centre) and Top (upper corner), and a Wheel centre slider (`wheelXPct`, 0–100 % from the left) for Bottom and Top. `placement()` in `settings.ts` turns them into the drawn layout; the art and custom text take the side away from the wheel. Saved `side` / `bottom` settings look as before; an unknown position falls back to Side.
 
 ### Fixed
+- **Install and uninstall with the home open:** the wheel appears, or goes away, at once (`redrawOpenHome` in `homePatch.tsx`). Before, Steam kept drawing the old home until you left it and came back.
 - **Haptics and the ≡ menu on Steam's 2026-12 client:** Steam dropped `webpackChunksteamui`, so both lookups found nothing: no vibration, and ≡ opened the game page. They now use Decky's finders (`findModuleExport`, and `findVar` for the menu, which Steam no longer exports). `src/webpack.ts` is gone.
 - **Empty wheel:** a list with no games crashed the wheel back to Steam's home. It now says so, and where to pick another list.
 - **Corner text** (side layout) stays above Steam's button bar, which cut off the bottom text and subtitle, and a long one ends with an ellipsis instead of running over the wheel.

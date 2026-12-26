@@ -9,6 +9,7 @@ export const {
   Navigation,
   PanelSection,
   PanelSectionRow,
+  Router,
   SliderField,
   TextField,
   ToggleField,

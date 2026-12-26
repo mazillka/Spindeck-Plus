@@ -11,6 +11,7 @@
 // it, it moves itself to the end (remove + add, Decky's public API, which also
 // re-renders) and leaves that one pass untouched.
 import { routerHook } from "@decky/api";
+import { Router } from "@decky/ui";
 import { HomeSwitch } from "./HomeSwitch";
 import { debug } from "./log";
 
@@ -45,12 +46,31 @@ function lastOf(set: Set<unknown>) {
   return last;
 }
 
+/**
+ * Decky updates its route list at once, but Steam keeps drawing the home that is
+ * already open until its address changes: without this the wheel appears only after
+ * leaving home, and stays after an uninstall. Replacing the address with itself
+ * redraws it in place, with no new history entry.
+ */
+function redrawOpenHome() {
+  setTimeout(() => {
+    try {
+      const history = Router.WindowStore.GamepadUIMainWindowInstance.m_history;
+      const { pathname, search, hash, state } = history.location;
+      if (pathname === HOME_ROUTE) history.replace(pathname + search + hash, state);
+    } catch (e) {
+      debug("home", "can't redraw the open home; it changes on the next visit", e);
+    }
+  }, 0);
+}
+
 function moveToEnd() {
   if (!active) return;
   moves.push(Date.now());
   debug("home", "another plugin patches the home after us: moving our patch last");
   routerHook.removePatch(HOME_ROUTE, patchHome);
   routerHook.addPatch(HOME_ROUTE, patchHome);
+  redrawOpenHome();
 }
 
 function patchHome(props: any) {
@@ -91,6 +111,7 @@ function patchHome(props: any) {
 export function installHomePatch() {
   active = true;
   routerHook.addPatch(HOME_ROUTE, patchHome);
+  redrawOpenHome();
   if (!homePatches()) {
     // Can't see the patch list: re-register a few times while the other plugins load.
     for (const ms of BLIND_MOVES_MS) timers.push(setTimeout(moveToEnd, ms));
@@ -104,4 +125,5 @@ export function removeHomePatch() {
   gaveUp = false;
   moves = [];
   routerHook.removePatch(HOME_ROUTE, patchHome);
+  redrawOpenHome();
 }
