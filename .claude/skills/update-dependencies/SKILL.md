@@ -1,9 +1,9 @@
 ---
 name: update-dependencies
-description: Bring every Spindeck dependency up to date in one change - the npm dev tools in package.json and the SHA-pinned GitHub Actions in .github/workflows. Use when asked to update, upgrade or bump packages or dependencies, when a Dependabot PR needs folding in or fails CI, or to check nothing is behind.
+description: Bring every Spindeck Plus dependency up to date in one change - the npm dev tools in package.json and the SHA-pinned GitHub Actions in .github/workflows. Use when asked to update, upgrade or bump packages or dependencies, when a Dependabot PR needs folding in or fails CI, or to check nothing is behind.
 ---
 
-# Keeping Spindeck's dependencies current
+# Keeping Spindeck Plus's dependencies current
 
 Three places pin versions. Update them together so a release never ships half-updated:
 

@@ -35,19 +35,19 @@ jobs:
       - name: Verify release package
         run: |
           v=$(node -p "require('./package.json').version")
-          zip="release/spindeck-$v.zip"
-          for f in spindeck/main.py spindeck/plugin.json spindeck/package.json spindeck/dist/index.js; do
+          zip="release/spindeckplus-$v.zip"
+          for f in spindeck-plus/main.py spindeck-plus/plugin.json spindeck-plus/package.json spindeck-plus/dist/index.js; do
             unzip -Z1 "$zip" | grep -Fx "$f" || { echo "$f missing from $zip"; exit 1; }
           done
           # The build injects the version (build/build.ts): the updater compares against it.
-          unzip -p "$zip" spindeck/dist/index.js | grep -Fq "\"$v\"" || { echo "dist/index.js doesn't carry version $v"; exit 1; }
+          unzip -p "$zip" spindeck-plus/dist/index.js | grep -Fq "\"$v\"" || { echo "dist/index.js doesn't carry version $v"; exit 1; }
           sha256sum "$zip"
 
       - name: Release notes for this version
         run: |
           v=$(node -p "require('./package.json').version")
           awk -v ver="$v" '$0 == "## "ver {on=1; next} /^## / && on {exit} on' RELEASE_NOTES.md > release/notes.md
-          [ -s release/notes.md ] || echo "Spindeck $v" > release/notes.md
+          [ -s release/notes.md ] || echo "Spindeck Plus $v" > release/notes.md
           # The install link names the repository publishing it (the same on upstream; a fork's own release on a fork).
           sed -i "s#github.com/justinca92/spindeck/releases/download/#github.com/${GITHUB_REPOSITORY}/releases/download/#g" release/notes.md
 
@@ -55,7 +55,7 @@ jobs:
         with:
           name: release
           path: |
-            release/spindeck-*.zip
+            release/spindeckplus-*.zip
             release/notes.md
           if-no-files-found: error
 
@@ -83,7 +83,7 @@ jobs:
 
       - name: Security checks in the notes
         run: |
-          zip=$(ls spindeck-*.zip)
+          zip=$(ls spindeckplus-*.zip)
           report="ClamAV-scan-${GITHUB_REF_NAME}.txt"
           link=""
           [[ -f "$report" ]] && link=" ([scan report](https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/${report}))"
@@ -124,6 +124,6 @@ jobs:
           prerelease=()
           [[ "$GITHUB_REF_NAME" == *-* ]] && prerelease=(--prerelease)
           shopt -s nullglob # the ClamAV report is missing when its scan job broke
-          gh release create "$GITHUB_REF_NAME" spindeck-*.zip ClamAV-scan-*.txt --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md "${prerelease[@]}"
+          gh release create "$GITHUB_REF_NAME" spindeckplus-*.zip ClamAV-scan-*.txt --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md "${prerelease[@]}"
         env:
           GH_TOKEN: ${{ github.token }}

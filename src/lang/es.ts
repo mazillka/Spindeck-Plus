@@ -65,7 +65,7 @@ export const es: Strings = {
   colors: ["Azul Steam", "Morado", "Rosa", "Rojo", "Naranja", "Amarillo", "Verde", "Menta", "Blanco"],
   defaultOwner: "Mi Steam Deck",
   noGames: "No hay juegos que mostrar",
-  noGamesHint: "Elige otra lista en Acceso rápido (…) → Spindeck",
+  noGamesHint: "Elige otra lista en Acceso rápido (…) → Spindeck Plus",
   letterCount: "{n} juegos",
   milestone: (n: string) => `🎉 ¡${n} vueltas en la rueda!`,
   odometer: (n: string) => `🌀 Cuentavueltas: ${n} vueltas`,

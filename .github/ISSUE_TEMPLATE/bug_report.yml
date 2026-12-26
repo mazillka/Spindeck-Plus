@@ -1,12 +1,12 @@
 name: Bug report
-description: Something in Spindeck doesn't work as it should.
+description: Something in Spindeck Plus doesn't work as it should.
 labels: [bug]
 body:
   - type: input
     id: spindeck-version
     attributes:
-      label: Spindeck version
-      description: Shown as "Spindeck vX.Y.Z" at the bottom of Spindeck's Quick Access panel.
+      label: Spindeck Plus version
+      description: Shown as "Spindeck Plus vX.Y.Z" at the bottom of Spindeck Plus's Quick Access panel.
       placeholder: "1.5.0"
     validations:
       required: true

@@ -63,7 +63,7 @@ export const ja: Strings = {
   colors: ["Steam ブルー", "パープル", "ピンク", "レッド", "オレンジ", "イエロー", "グリーン", "ミント", "ホワイト"],
   defaultOwner: "わたしの Steam Deck",
   noGames: "表示するゲームがありません",
-  noGamesHint: "クイックアクセス (…) → Spindeck で別のリストを選んでください",
+  noGamesHint: "クイックアクセス (…) → Spindeck Plus で別のリストを選んでください",
   letterCount: "{n} 本",
   milestone: (n: string) => `🎉 ダイヤル ${n} 回転を突破！`,
   odometer: (n: string) => `🌀 これまでの回転数: ${n}`,

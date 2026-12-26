@@ -15,7 +15,7 @@ test("Quick Access panel: every section renders, version from package.json", asy
   const errors = await open(page, undefined, "?qam");
   const qam = page.getByLabel("Quick Access");
   for (const heading of ["Personalize", "Library", "Display", "Wheel controls", "Haptics & sound", "General", "About"]) await expect(qam.getByRole("heading", { name: heading })).toBeVisible();
-  await expect(qam.getByText(/^Spindeck v\d+\.\d+\.\d+(-[\w.]+)?$/)).toBeVisible();
+  await expect(qam.getByText(/^Spindeck Plus v\d+\.\d+\.\d+(-[\w.]+)?$/)).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -25,9 +25,9 @@ test("wheel turned off: Steam's own home, untouched", async ({ page }) => {
   await expect(title(page)).toHaveCount(0);
 });
 
-test("the /spindeck page opens the wheel on its own route", async ({ page }) => {
+test("the /spindeck-plus page opens the wheel on its own route", async ({ page }) => {
   const errors = await open(page);
-  await page.evaluate(() => (window as any).mock.go("/spindeck"));
+  await page.evaluate(() => (window as any).mock.go("/spindeck-plus"));
   await expect(title(page)).toHaveText("AETHER DRIFT");
   expect(errors).toEqual([]);
 });

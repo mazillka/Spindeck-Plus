@@ -1,6 +1,6 @@
 ---
 name: localization
-description: Keep Spindeck's 10 languages complete and correct - translate new or changed strings into every language, add a new language, and check for gaps, broken placeholders and text left in English or Korean. Use when adding or changing user-facing text, when asked to add a language, translate, check or update localization, or before a release.
+description: Keep Spindeck Plus's 10 languages complete and correct - translate new or changed strings into every language, add a new language, and check for gaps, broken placeholders and text left in English or Korean. Use when adding or changing user-facing text, when asked to add a language, translate, check or update localization, or before a release.
 ---
 
 # Localization
@@ -19,7 +19,7 @@ All text lives in `src/lang/<code>.ts`. **Korean (`ko.ts`) is the source**: `Str
 2. Reuse an existing string when the same text already exists.
 3. Keep every `{placeholder}` and every function argument; word order around it may change.
 4. Counts: use the plural helpers in `src/lang/format.ts` (`slavic` for `ru`/`uk`, `hours`), not a sentence that fits only some numbers.
-5. Product and button names stay as they are: Spindeck, Steam, Steam Deck, Decky, Decky Loader, GitHub, Ⓐ Ⓑ Ⓧ Ⓨ L1 R1 ≡.
+5. Product and button names stay as they are: Spindeck Plus, Steam, Steam Deck, Decky, Decky Loader, GitHub, Ⓐ Ⓑ Ⓧ Ⓨ L1 R1 ≡.
 6. Info-line strings stay uppercase where the script has case. Labels must stay short: the Quick Access panel is narrow.
 7. Match the file's tone (informal "you" where it already is; polite in `ja`, `ko`).
 

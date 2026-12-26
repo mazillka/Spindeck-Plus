@@ -10,9 +10,9 @@
 // Everything the plugin asks of Steam lands in the event log (window.mock.log).
 //
 // URL options: ?qam ?log ?lang=<steam language>, and for regression tests
-// ?sgdb=first|last (SteamGridDB's home patch loads before / after Spindeck),
+// ?sgdb=first|last (SteamGridDB's home patch loads before / after Spindeck Plus),
 // ?rival (another plugin that also keeps its patch last), ?crash (the wheel
-// throws while rendering), ?flat (a Steam home layout Spindeck doesn't know).
+// throws while rendering), ?flat (a Steam home layout Spindeck Plus doesn't know).
 import * as React from "react";
 import { cloneElement, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -503,7 +503,7 @@ function steamGridDbPatch(props) {
   });
   return props;
 }
-// A rival that also always moves its patch last: Spindeck must give up, not swap forever.
+// A rival that also always moves its patch last: Spindeck Plus must give up, not swap forever.
 function rivalPatch(props) {
   let last;
   routerState._routePatches.get("/library/home")?.forEach((x) => (last = x));
@@ -571,7 +571,7 @@ function Shell({ plugin }) {
         <input className="steam-search" placeholder="Search" aria-label="Search" />
         <nav className="dev-nav">
           <button onClick={() => (layers.history.length = 0, setLayer("route", "/library/home"))}>Home</button>
-          <button onClick={() => go("/spindeck")}>Wheel page</button>
+          <button onClick={() => go("/spindeck-plus")}>Wheel page</button>
           <button onClick={() => setLayer("qam", !layers.qam)}>Quick Access</button>
           <button onClick={() => setLayer("log", !layers.log)}>Log</button>
           <button onClick={() => fetch("/dev/reset", { method: "POST" }).then(() => location.reload())}>Reset settings</button>
@@ -632,7 +632,7 @@ window.mock = {
   rerenderHome: () => (homeRev++, navRev++, notify()),
   /** Decky unloading the plugin: onDismount only, React is NOT unmounted (Decky doesn't guarantee it). */
   unload: () => plugin.onDismount(),
-  /** With ?late: install Spindeck while Steam's home is already open. */
+  /** With ?late: install Spindeck Plus while Steam's home is already open. */
   install: () => (plugin = loadPlugin(), undefined),
 };
 

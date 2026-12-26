@@ -64,7 +64,7 @@ export const ko = {
   colors: ["스팀 블루", "퍼플", "핑크", "레드", "오렌지", "옐로", "그린", "민트", "화이트"],
   defaultOwner: "나의 스팀덱",
   noGames: "표시할 게임이 없어요",
-  noGamesHint: "빠른 액세스(…) → Spindeck에서 다른 목록을 골라 보세요",
+  noGamesHint: "빠른 액세스(…) → Spindeck Plus에서 다른 목록을 골라 보세요",
   letterCount: "게임 {n}개",
   milestone: (n: string) => `🎉 다이얼 ${n}바퀴 돌파!`,
   odometer: (n: string) => `🌀 지금까지 돌린 바퀴: ${n}`,

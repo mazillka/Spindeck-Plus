@@ -1,11 +1,13 @@
-# Spindeck
+# Spindeck Plus
 
 **A rotary-wheel game launcher that replaces the Steam Deck home screen.** Spin your library with a circle on the trackpad and feel every game click by.
+
+A fork of [Spindeck](https://github.com/justinca92/spindeck) by justinca92. It installs as a separate plugin with its own settings, so turn off or uninstall the original first: both replace the home screen.
 
 [Release notes](RELEASE_NOTES.md)
 
 
-![Spindeck demo: spinning the wheel and the Ⓨ roulette](docs/demo.gif)
+![Spindeck Plus demo: spinning the wheel and the Ⓨ roulette](docs/demo.gif)
 
 ## Features
 
@@ -37,24 +39,24 @@
 | ▲ from the top there | Back to the wheel |
 | Ⓑ there | Jump to the top; Ⓑ again opens the Steam menu |
 
-Settings live in Quick Access (…) → Spindeck: home toggle, text and colour, library filter and sort, sizes, haptics, sound, which trackpad, and language.
+Settings live in Quick Access (…) → Spindeck Plus: home toggle, text and colour, library filter and sort, sizes, haptics, sound, which trackpad, and language.
 
 ## Install (Decky developer mode)
 
-Spindeck isn't in the Decky store. It installs from this repository's releases.
+Spindeck Plus isn't in the Decky store. It installs from this repository's releases.
 
 1. Install [Decky Loader](https://decky.xyz) if you haven't.
 2. In game mode, open Quick Access (…) → Decky → ⚙️ settings → **General**, and turn on **Developer mode**.
 3. Open the **Developer** tab and choose one of:
-   - **Install Plugin from URL**: paste the link to `spindeck-x.y.z.zip` from the [latest release](https://github.com/mazillka/spindeck/releases/latest).
+   - **Install Plugin from URL**: paste the link to `spindeckplus-x.y.z.zip` from the [latest release](https://github.com/mazillka/spindeck/releases/latest).
    - **Install Plugin from ZIP**: pick the zip after downloading it on the Deck.
-4. Open Quick Access → Spindeck. The wheel replaces the home screen right away.
+4. Open Quick Access → Spindeck Plus. The wheel replaces the home screen right away.
 
-**Updates (1.4.1 and later):** press **Check for updates** at the bottom of the Spindeck panel. It tells you whether you're up to date or which version is available; if you choose **Update to vX**, Decky asks you to confirm once and replaces the plugin in place, keeping your settings. Spindeck never checks on its own: GitHub's public API is contacted only when you press the button. To try versions before they're stable, set **Update channel** (just above the button) to **Pre-release**: the check then also offers pre-releases, and moves on to the stable version once it's out. You can also install the newer zip the same way as above, but Decky removes the old copy first, so **installing by hand resets Spindeck's settings**.
+**Updates:** press **Check for updates** at the bottom of the Spindeck Plus panel. It tells you whether you're up to date or which version is available; if you choose **Update to vX**, Decky asks you to confirm once and replaces the plugin in place, keeping your settings. Spindeck Plus never checks on its own: GitHub's public API is contacted only when you press the button. To try versions before they're stable, set **Update channel** (just above the button) to **Pre-release**: the check then also offers pre-releases, and moves on to the stable version once it's out. You can also install the newer zip the same way as above, but Decky removes the old copy first, so **installing by hand resets Spindeck Plus's settings**.
 
 ## Uninstalling leaves nothing behind
 
-Spindeck never changes Steam's settings, controller layouts or files.
+Spindeck Plus never changes Steam's settings, controller layouts or files.
 
 - **Turning "Use the wheel as Home" off** shows Steam's original home.
 - **Disabling or uninstalling the plugin** restores everything immediately: the trackpad input mode, the header styling and the hidden row. Uninstalling also deletes its settings file.
@@ -75,7 +77,7 @@ Bug reports and ideas: [Issues](https://github.com/mazillka/spindeck/issues).
 
 ```bash
 bun build/build.ts        # offline build → dist/index.js (no npm install needed)
-./scripts/package.sh      # → release/spindeck-<version>.zip
+./scripts/package.sh      # → release/spindeckplus-<version>.zip
 npm run typecheck         # strict TypeScript check with offline stubs
 ```
 
@@ -83,7 +85,7 @@ Pushing a tag `vX.Y.Z` (matching `package.json`) builds the zip and publishes a 
 
 ## How it was made
 
-Spindeck was built with AI assistance (Claude). I designed the features, tested and tuned everything on my own Steam Deck, and decided what shipped.
+Spindeck Plus was built with AI assistance (Claude). I designed the features, tested and tuned everything on my own Steam Deck, and decided what shipped.
 
 ## License
 

@@ -114,5 +114,5 @@ if __name__ == "__main__":
     import threading
 
     threading.Thread(target=loop.run_forever, daemon=True).start()
-    print(f"Spindeck mock: http://localhost:{opts.port}  (settings in {SETTINGS_DIR})", flush=True)
+    print(f"Spindeck Plus mock: http://localhost:{opts.port}  (settings in {SETTINGS_DIR})", flush=True)
     ThreadingHTTPServer(("127.0.0.1", opts.port), Handler).serve_forever()

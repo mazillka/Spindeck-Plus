@@ -5,7 +5,7 @@ import { backend, events, homeReady, open, title, wheelReady } from "./helpers";
 const REACT_BREAKAGE = /#130|invalid|Element type|Cannot read properties|not extensible|read only/i;
 
 // #2: SteamGridDB's home patch ("Matching Recents Capsule") loaded before or after
-// Spindeck. Spindeck keeps its patch last, so SteamGridDB patches Steam's real home
+// Spindeck Plus. Spindeck Plus keeps its patch last, so SteamGridDB patches Steam's real home
 // (it reaches the recents row) and the wheel wraps the result: no React #130.
 for (const order of ["first", "last"] as const) {
   test(`SteamGridDB's home patch loaded ${order}: wheel shown, SteamGridDB reaches Steam's recents row`, async ({ page }) => {
@@ -24,7 +24,7 @@ for (const order of ["first", "last"] as const) {
   });
 }
 
-test("a rival plugin that also keeps its patch last: Spindeck stops swapping, no loop", async ({ page }) => {
+test("a rival plugin that also keeps its patch last: Spindeck Plus stops swapping, no loop", async ({ page }) => {
   const errors = await open(page, undefined, "?sgdb=last&rival");
   await expect(title(page)).toHaveText("AETHER DRIFT");
   await page.waitForTimeout(1500);
@@ -216,7 +216,7 @@ test("an empty wheel says where to pick another list", async ({ page }) => {
     (window as any).mock.apps.length = 0;
     window.dispatchEvent(new Event("focus"));
   });
-  await expect(page.getByText("Pick another list in Quick Access (…) → Spindeck")).toBeVisible({ timeout: 12_000 });
+  await expect(page.getByText("Pick another list in Quick Access (…) → Spindeck Plus")).toBeVisible({ timeout: 12_000 });
 });
 
 test("Game title size: the big title follows it, and keeps its look at the default", async ({ page }) => {
