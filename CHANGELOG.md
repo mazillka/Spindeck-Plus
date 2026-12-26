@@ -3,9 +3,26 @@
 ## Unreleased
 
 ### Added
+- **Touch:** tapping a game on the wheel selects it; tapping the selected one does what Ⓐ does.
+- **▼ What's New** in Steam's button bar on the home wheel, so Steam's own sections are easy to find.
+- **Not installed:** those games carry a small download badge.
 - **Wheel positions:** Display → Wheel position adds Side (opposite edge), Bottom (centre) and Top (upper corner), and a Wheel centre slider (`wheelXPct`, 0–100 % from the left) for Bottom and Top. `placement()` in `settings.ts` turns them into the drawn layout; the art and custom text take the side away from the wheel. Saved `side` / `bottom` settings look as before; an unknown position falls back to Side.
 
 ### Fixed
+- **Haptics and the ≡ menu on Steam's 2026-12 client:** Steam dropped `webpackChunksteamui`, so both lookups found nothing: no vibration, and ≡ opened the game page. They now use Decky's finders (`findModuleExport`, and `findVar` for the menu, which Steam no longer exports). `src/webpack.ts` is gone.
+- **Empty wheel:** a list with no games crashed the wheel back to Steam's home. It now says so, and where to pick another list.
+- **Corner text** (side layout) stays above Steam's button bar, which cut off the bottom text and subtitle, and a long one ends with an ellipsis instead of running over the wheel.
+- **Panel:** the size captions name the real defaults (120 and 70, not 100), dropdowns sit under their label so the choice is readable, Ⓐ / Ⓧ are drawn as badges, and the detected language shows only on Auto.
+- **Game title size** also scales the big title and the info line (unchanged at the default).
+- **Settings loss, failed read:** `get_settings` raises on an I/O error instead of answering "nothing saved", and `settings.ts` never writes until the file was read (it reads again first, then applies the changes made meanwhile).
+- **Settings loss, updates:** `startUpdate` stops when `prepare_update` can't write its marker, and writes it before sending the user to a manual install. The README and the panel say that installing by hand can reset the settings.
+- **Update check:** a repository with only pre-releases (GitHub answers 404 for "latest") counts as up to date on the stable channel.
+- **Roulette:** a list that changes mid-spin stops it. Before, a shorter list left the wheel blank.
+- **L1 / R1:** the hero art no longer flashes another game's art on a view switch.
+- **Tab row replaced by Steam:** `homeParts` finds the new one, so the band stays.
+- **Library refresh:** one asked for within `LIBRARY_REFRESH_MS`, or mid-roulette, now runs once allowed.
+- **Wheel centre:** picking a position or a trackpad puts it back in the trackpad's corner.
+- **Default bottom text** follows the language: `ownerText: null` means the default (`settingsVersion` 8 moves saves still on the current language's default).
 - **Unknown home layout:** ▼ to the sections now moves focus off the hidden wheel (`revealSections` focuses the first item when it can't read the layout). Before, ▲ then went to search instead of back to the wheel.
 - **Steam re-rendering its whole home** while the sections are shown: the new recent row is hidden too and the sections are put back in place (checked every `HEADER_REAPPLY_MS`). Before, the band stretched over the unhidden row.
 

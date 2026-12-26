@@ -13,6 +13,15 @@ async def run():
     assert await p.get_settings() is None, "corrupt file → defaults"
     open(main._settings_path(), "w").write("[1,2]")
     assert await p.get_settings() is None, "non-dict file → defaults"
+    # Unreadable (here: a folder in its place) is not "nothing saved": the panel must hear about it.
+    os.remove(main._settings_path()); os.mkdir(main._settings_path())
+    try:
+        await p.get_settings()
+    except OSError:
+        pass
+    else:
+        raise AssertionError("read error reported")
+    os.rmdir(main._settings_path())
     # An update keeps the settings once; a real uninstall removes them.
     await p.set_settings({"b": 2}); await p.prepare_update(); await p._uninstall()
     assert await p.get_settings() == {"b": 2}, "update keeps settings"

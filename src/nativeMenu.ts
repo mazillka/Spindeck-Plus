@@ -1,32 +1,37 @@
 // Opens Steam's own library context menu (the one ≡ shows on a game tile:
 // Play, Properties, Favorites, Manage…) for a game on the wheel.
 //
-// Steam doesn't export it, so we locate it inside Steam's webpack bundle by
-// *content*, not by its minified name (names change between client updates).
-// Confirmed on device (SteamOS, 2026-10): the library tile calls
+// Found by *content*, not by its minified name (names change between client
+// updates). Since the 2026-12 client Steam no longer exports it: only findVar
+// (Decky 4) reaches it there. Decky 3 has no findVar, but runs on clients that export it.
+// Confirmed on device (SteamOS 3.10, 2026-12): the library tile calls
 //   showContextMenu(<Menu overview client="mostavailable" launchSource
 //                     bInGamepadUI ownerWindow …/>, event, menuOptions())
-import { Navigation, showContextMenu } from "@decky/ui";
+import { findModuleExport, findVar, Navigation, showContextMenu } from "@decky/ui";
 import { createElement } from "react";
 import { debug } from "./log";
-import { findModuleExports } from "./webpack";
 
 // Only a hit is cached: not found is looked up again on the next ≡ press (Steam
 // may not have loaded the menu's module yet).
 let cached: { Menu: any; options: any } | null = null;
 
+const source = (v: any) => (typeof v === "function" ? Function.prototype.toString.call(v) : "");
+/** The small wrapper that hands the menu its navigator and window instance. */
+const isMenu = (v: any) => {
+  const t = source(v);
+  return t.length < 400 && t.includes("navigator:") && t.includes("instance:");
+};
+const isMenuOptions = (v: any) => {
+  const t = source(v);
+  return t.length < 200 && v.length === 0 && t.includes("bFitToWindow");
+};
+
 function findAppMenu() {
   if (cached) return cached;
   try {
-    const mod = findModuleExports("ContextMenuAction", "launchSource", "LibraryContextMenu");
-    let Menu: any, options: any;
-    for (const v of Object.values(mod ?? {})) {
-      if (typeof v !== "function") continue;
-      const t = String(v);
-      if (t.includes("navigator:") && t.includes("instance:")) Menu = v;
-      if (t.includes("bFitToWindow") && t.includes("LibraryContextMenu")) options = v;
-    }
-    if (Menu) return (cached = { Menu, options });
+    const find = findVar ?? findModuleExport;
+    const Menu = find(isMenu);
+    if (Menu) return (cached = { Menu, options: find(isMenuOptions) });
     debug("menu", "library context menu not found");
   } catch (e) {
     debug("menu", "search failed", e);

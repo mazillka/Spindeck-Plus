@@ -93,7 +93,9 @@ const PARTS_MISS_MS = 1000;
 function homeParts(host: HTMLElement | null): Parts | null {
   if (!host) return null;
   const hit = partsCache.get(host);
-  if (hit && hit.vs.isConnected && host.contains(hit.vs) && hit.vs.contains(hit.sectionsBlock)) return hit;
+  // Steam can replace the tab row alone, or render it late (header null: look again, at most every PARTS_MISS_MS).
+  const headerOk = hit?.header ? hit.header.isConnected : Date.now() < (missUntil.get(host) ?? 0);
+  if (hit && headerOk && hit.vs.isConnected && host.contains(hit.vs) && hit.vs.contains(hit.sectionsBlock)) return hit;
   if (Date.now() < (missUntil.get(host) ?? 0)) return null;
   const miss = () => (missUntil.set(host, Date.now() + PARTS_MISS_MS), null);
   const view: any = host.ownerDocument?.defaultView ?? window;
@@ -111,6 +113,7 @@ function homeParts(host: HTMLElement | null): Parts | null {
     header: (sectionsBlock.firstElementChild?.firstElementChild as HTMLElement | null) ?? null,
   };
   partsCache.set(host, parts);
+  if (!parts.header) miss();
   return parts;
 }
 

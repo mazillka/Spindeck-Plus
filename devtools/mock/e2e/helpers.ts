@@ -8,7 +8,7 @@ export async function open(page: Page, settings?: Record<string, unknown>, query
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.request.post("/dev/reset", { headers: { origin: ORIGIN } });
-  if (settings) await backend(page, "set_settings", { settingsVersion: 7, ...settings });
+  if (settings) await backend(page, "set_settings", { settingsVersion: 8, ...settings });
   await page.goto("/" + query);
   await page.waitForFunction(() => (window as any).mock?.ready);
   return errors;

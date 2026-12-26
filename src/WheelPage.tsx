@@ -1,10 +1,10 @@
 import { Focusable, GamepadButton, GamepadEvent, Navigation } from "@decky/ui";
-import { CSSProperties, memo, useEffect, useMemo, useRef, useState } from "react";
+import { CSSProperties, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useT } from "./i18n";
 import { debug } from "./log";
 import { AppExtra, cachedAchievements, GameEntry, launch, listCollections, loadCollectionGames, loadGames, openGamePage, overviewMinutes, subscribeAppExtra } from "./games";
 import { subscribeCursorWheel, subscribeKeyboardAnalogWheel, subscribeScrollWheel } from "./padInput";
-import { getSettings, placement, settingsLoaded, updateSettings, useSettings, type WheelLayout } from "./settings";
+import { DEFAULTS, getSettings, placement, settingsLoaded, updateSettings, useSettings, type WheelLayout } from "./settings";
 import { crossedMilestone } from "./odometer";
 import { onWheelReset } from "./reset";
 import { deckInHands, watchControllers } from "./controllers";
@@ -55,6 +55,8 @@ import {
   WHEEL_VIGNETTE,
   INFO_ROW_HEIGHT,
   INFO_MAX_WIDTH_PCT,
+  CORNER_BOTTOM,
+  TITLE_SCALE_SHARE,
   BOTTOM_SELECTED_Y,
   BOTTOM_SELECTED_GAP_DEG,
   BOTTOM_TITLE_GAP_PX,
@@ -199,6 +201,7 @@ interface RingProps {
   capsuleScale: number;
   textScale: number;
   accentColor: string;
+  onTap: (index: number) => void;
 }
 
 /**
@@ -228,7 +231,7 @@ const WheelRing = memo(function WheelRing(p: RingProps) {
   const capW = BASE_CAPSULE_W * p.capsuleScale;
   const capH = BASE_CAPSULE_H * p.capsuleScale;
   // One extra on each side so games slide in from off-screen.
-  const span = Math.min(visibleEachSide + 1, Math.floor((n - 1) / 2));
+  const span = Math.max(0, Math.min(visibleEachSide + 1, Math.floor((n - 1) / 2))); // 0 games: 0, not -1
 
   // Preload what's just beyond the edges whenever the selection moves.
   useEffect(() => {
@@ -321,7 +324,7 @@ const WheelRing = memo(function WheelRing(p: RingProps) {
           willChange: "transform",
         }}
       >
-        <div style={{ position: "relative", width: capW, height: capH, flexShrink: 0 }}>
+        <div data-dw="capsule" onClick={() => p.onTap(idx)} style={{ position: "relative", width: capW, height: capH, flexShrink: 0, pointerEvents: "auto" }}>
           <FallbackImg
             srcs={g.capsule}
             style={{
@@ -333,6 +336,11 @@ const WheelRing = memo(function WheelRing(p: RingProps) {
               boxShadow: selected ? `0 0 0 3px ${p.accentColor}, 0 8px 24px #000a` : "0 6px 16px #000c",
             }}
           />
+          {!g.installed && (
+            <svg data-dw="not-installed" width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" style={{ position: "absolute", right: 5, bottom: 5, borderRadius: 12, background: "#0b0f16cc" }}>
+              <path d="M12 6v8M8.5 11l3.5 3.5 3.5-3.5M7.5 17.5h9" />
+            </svg>
+          )}
           {/* Distance darkening as a black overlay's opacity, not filter:
               brightness() — a filter repaints the image every frame, opacity
               is a cheap compositor change. */}
@@ -788,6 +796,11 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
       doneTimer.current = setTimeout(() => setRoulette("idle"), ROULETTE_RESULT_MS);
     }
   };
+  // The list changed under the spin (another view or sort picked in the panel): its steps
+  // count on the old list's length and would run past the end of a shorter one.
+  useLayoutEffect(() => {
+    if (spinningRef.current) stopSpin(false);
+  }, [games]);
   const spin = () => {
     if (n < 2 || spinningRef.current) return;
     spinningRef.current = true;
@@ -855,15 +868,23 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
   // closes made Steam reopen the menu.
   // Rebuilding the list reads every game from Steam's stores: only while the wheel
   // is showing and not mid-roulette (a new list would jump the selection under the
-  // spin), at most every LIBRARY_REFRESH_MS. A refresh asked for meanwhile waits
-  // until the wheel is shown again.
+  // spin), at most every LIBRARY_REFRESH_MS. A refresh asked for meanwhile runs as
+  // soon as that allows, or once the wheel is shown again.
   const lastRefresh = useRef(Date.now());
   const refreshPending = useRef(false);
   const activeRef = useRef(active);
   activeRef.current = active;
+  const refreshTimer = useRef<any>(null);
+  useEffect(() => () => clearTimeout(refreshTimer.current), []);
   const refreshLibrary = () => {
-    if (!activeRef.current || spinningRef.current || Date.now() - lastRefresh.current < LIBRARY_REFRESH_MS) {
+    clearTimeout(refreshTimer.current);
+    if (!activeRef.current) {
       refreshPending.current = true;
+      return;
+    }
+    const wait = Math.max(lastRefresh.current + LIBRARY_REFRESH_MS - Date.now(), spinningRef.current ? 1000 : 0);
+    if (wait > 0) {
+      refreshTimer.current = setTimeout(refreshLibrary, wait);
       return;
     }
     refreshPending.current = false;
@@ -939,7 +960,8 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
   }, [s.stepDegrees, s.hapticDegrees, s.rotatePad, s.rawPadApi, n, inputLive]);
 
   const current = games[sel];
-  const heroSel = useSettled(sel, HERO_SETTLE_MS);
+  // The game, not its position: in another list the old position is some other game.
+  const heroGame = useSettled(current, HERO_SETTLE_MS);
 
   // Alphabet popup: A–Z sort of the whole library only. Installed games and
   // collections are short lists you can see at a glance.
@@ -1068,8 +1090,10 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
   // centred over it: narrower the closer the wheel gets to the middle. (It starts
   // where the name block ends, so it only has to clear its width, seen on device.)
   const farPct = (flip ? 1 - wheelX : wheelX) * 100;
-  const ownerMaxVw = Math.max(10, Math.min(BOTTOM_OWNER_MAX_WIDTH_PCT, farPct - BOTTOM_TITLE_MAX_WIDTH_PCT / 2));
+  const ownerMaxVw = bottom ? Math.max(10, Math.min(BOTTOM_OWNER_MAX_WIDTH_PCT, farPct - BOTTOM_TITLE_MAX_WIDTH_PCT / 2)) : INFO_MAX_WIDTH_PCT;
   const ownerLine: CSSProperties = { display: "block", maxWidth: `${ownerMaxVw}vw`, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
+  // The big title and the info line follow "Game title size" too; 1 at its default.
+  const titleScale = 1 + (s.textScale / DEFAULTS.textScale - 1) * TITLE_SCALE_SHARE;
   // The icon info line for the resting game (playtime · last played · achievements · friends).
   const renderInfo = () =>
     current && infoReady ? (
@@ -1080,6 +1104,7 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
         ach={ach}
         friends={friends ? t.friendsPlaying(friends) : null}
         accent={s.accentColor}
+        scale={titleScale}
       />
     ) : null;
 
@@ -1125,13 +1150,22 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
       if (spinningRef.current) stopSpin(true);
       else spin();
     },
+    // Touch: a game on the ring comes to the pointer; the selected one opens, like Ⓐ.
+    tap: (i: number) => {
+      if (spinningRef.current || fxBusy.current) return;
+      if (i === sel) return latest.current.ok(undefined);
+      const d = (((i - sel) % n) + n) % n;
+      setSel(i);
+      motion.step(d > n / 2 ? d - n : d);
+      if (s.soundEnabled) playUiSound("step");
+    },
     menu: (e: any) => {
       if (current) openNativeGameMenu(current.appid, current.overview, e?.currentTarget ?? rootRef.current ?? undefined, rootRef.current?.ownerDocument?.defaultView);
     },
   };
   const call = useMemo(() => {
     const f = (name: string) => (e: any) => latest.current[name]?.(e);
-    return { dir: f("dir"), down: f("down"), up: f("up"), ok: f("ok"), secondary: f("secondary"), options: f("options"), menu: f("menu") };
+    return { dir: f("dir"), down: f("down"), up: f("up"), ok: f("ok"), secondary: f("secondary"), options: f("options"), menu: f("menu"), tap: f("tap") };
   }, []);
 
   const roulettePill = <RoulettePill state={roulette} accent={s.accentColor} label={roulette === "spinning" ? t.rouletteSpinning : roulette === "done" && current ? t.rouletteDone(current.name) : t.roulette} />;
@@ -1151,6 +1185,8 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
       onOptionsActionDescription={t.roulette}
       onMenuButton={call.menu}
       onMenuActionDescription={t.options}
+      // Home: the only sign that Steam's own sections are still there, one ▼ away.
+      actionDescriptionMap={mode === "home" ? { [GamepadButton.DIR_DOWN]: t.sections } : undefined}
       onCancelButton={mode === "page" ? () => Navigation.NavigateBack() : undefined}
       onGamepadFocus={() => {
         setWheelFocused(true);
@@ -1173,7 +1209,7 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
           .dw-hero { animation: dwFade 220ms ease-out; }
         `}</style>
 
-        <Hero game={games[heroSel]} flip={flip} heroScale={s.heroScale} wheelSizePct={s.wheelSizePct} layout={layout} legacy={s.heroV130} />
+        <Hero game={heroGame} flip={flip} heroScale={s.heroScale} wheelSizePct={s.wheelSizePct} layout={layout} legacy={s.heroV130} />
 
         <div
           style={{
@@ -1199,6 +1235,7 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
           capsuleScale={s.capsuleScale}
           textScale={s.textScale}
           accentColor={s.accentColor}
+          onTap={call.tap}
         />
         {/* Bottom layout: the selected game's name with the icon info line right
             under it, just above the selected game. The block is anchored by its
@@ -1228,15 +1265,15 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 color: s.accentColor,
-                fontSize: 22,
-                lineHeight: `${BOTTOM_TITLE_LINE_PX}px`,
+                fontSize: 22 * titleScale,
+                lineHeight: `${BOTTOM_TITLE_LINE_PX * titleScale}px`,
                 fontWeight: 800,
                 letterSpacing: "0.04em",
               }}
             >
               {current.name.toUpperCase()}
             </span>
-            <span data-dw="info-slot" style={{ height: INFO_ROW_HEIGHT, display: "flex", alignItems: "center", justifyContent: "center", whiteSpace: "nowrap" }}>
+            <span data-dw="info-slot" style={{ height: INFO_ROW_HEIGHT * titleScale, display: "flex", alignItems: "center", justifyContent: "center", whiteSpace: "nowrap" }}>
               {renderInfo()}
             </span>
           </div>
@@ -1256,7 +1293,10 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
         <Toast text={toast.text} show={toast.show} accent={s.accentColor} side={flip ? "right" : "left"} />
 
         {!n && (
-          <div style={{ position: "absolute", [flip ? "left" : "right"]: 60, top: "48%", color: "#aaa", fontSize: 20 }}>{t.noGames}</div>
+          <div style={{ position: "absolute", [flip ? "left" : "right"]: 60, top: "40%", maxWidth: "45%", color: "#c8d1dc", fontSize: 20 }}>
+            {t.noGames}
+            <div style={{ marginTop: 6, fontSize: 15, color: "#9aa4af" }}>{t.noGamesHint}</div>
+          </div>
         )}
 
         {/* Bottom layout: the custom text, with the Ⓨ "Today's game?" pill right
@@ -1276,7 +1316,7 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
               textShadow: "0 2px 8px #000",
             }}
           >
-            <span data-dw="owner-main" style={{ ...ownerLine, fontSize: 34, fontWeight: 800, letterSpacing: -0.5 }}>{s.ownerText}</span>
+            <span data-dw="owner-main" style={{ ...ownerLine, fontSize: 34, fontWeight: 800, letterSpacing: -0.5 }}>{s.ownerText ?? t.defaultOwner}</span>
             {s.subtitleText && <span style={{ ...ownerLine, fontSize: 16, opacity: 0.8, marginTop: 4 }}>{s.subtitleText}</span>}
             {/* The pill's own 14 px bottom margin would push the block off centre. */}
             <div data-dw="roulette" style={{ marginTop: BOTTOM_ROULETTE_GAP_PX, marginBottom: -14 }}>
@@ -1290,7 +1330,7 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
           style={{
             position: "absolute",
             [flip ? "right" : "left"]: 40,
-            bottom: 32,
+            bottom: CORNER_BOTTOM,
             color: "#fff",
             textShadow: "0 2px 8px #000",
             textAlign: flip ? "right" : "left",
@@ -1312,24 +1352,22 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
             >
               {/* One line, never wrapping: a long name changing as you spin must not push things around.
                   (Bottom layout: the name sits above the selected game instead.) */}
-              {!bottom && <span
+              <span
                 data-dw="title"
-                style={{ color: s.accentColor, fontSize: 20, letterSpacing: "0.04em", maxWidth: `${INFO_MAX_WIDTH_PCT}vw`, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
+                style={{ color: s.accentColor, fontSize: 20 * titleScale, letterSpacing: "0.04em", maxWidth: `${INFO_MAX_WIDTH_PCT}vw`, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
               >
                 {current.name.toUpperCase()}
-              </span>}
+              </span>
               {/* The info line's space is always kept, so the title and the Ⓨ pill above
                   stay put when it fades in once the wheel rests. (Bottom layout: it sits
                   under the name above the selected game instead.) */}
-              {!bottom && (
-                <span data-dw="info-slot" style={{ height: INFO_ROW_HEIGHT, display: "flex", alignItems: "center", maxWidth: `${INFO_MAX_WIDTH_PCT}vw` }}>
-                  {renderInfo()}
-                </span>
-              )}
+              <span data-dw="info-slot" style={{ height: INFO_ROW_HEIGHT * titleScale, display: "flex", alignItems: "center", maxWidth: `${INFO_MAX_WIDTH_PCT}vw` }}>
+                {renderInfo()}
+              </span>
             </div>
           )}
-          {!bottom && <div style={{ fontSize: 34, fontWeight: 800, letterSpacing: -0.5 }}>{s.ownerText}</div>}
-          {!bottom && s.subtitleText && <div style={{ fontSize: 16, opacity: 0.8, marginTop: 4 }}>{s.subtitleText}</div>}
+          <div data-dw="corner-owner" style={{ ...ownerLine, fontSize: 34, fontWeight: 800, letterSpacing: -0.5 }}>{s.ownerText ?? t.defaultOwner}</div>
+          {s.subtitleText && <div data-dw="corner-subtitle" style={{ ...ownerLine, fontSize: 16, opacity: 0.8, marginTop: 4 }}>{s.subtitleText}</div>}
         </div>}
       </div>
     </Focusable>

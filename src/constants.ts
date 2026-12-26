@@ -27,7 +27,6 @@ export const HAPTIC_MUTE_AFTER_B_MS = 500;
 
 /** Hero art follows the selection once it has rested this long. */
 export const HERO_SETTLE_MS = 150;
-/** Achievements are fetched once the selection has rested this long. */
 /** Ask Steam for the selected game's details (achievements…) once the wheel pauses this long on it. */
 export const DETAILS_DELAY_MS = 60;
 /** Wheel position follow: exponential time constant, and max lag in games. */
@@ -99,6 +98,10 @@ export const WHEEL_VIGNETTE_WIDTH = 0.3;
 export const WHEEL_VIGNETTE = [0.8, 0.6, 0.25] as const;
 /** Height (px) always kept for the game info line under the title, so nothing above moves when it appears. */
 export const INFO_ROW_HEIGHT = 18;
+/** Space under the corner text (side layout): Steam's button bar covers the bottom of the page. */
+export const CORNER_BOTTOM = "calc(var(--gamepadui-current-footer-height, 42px) + 12px)";
+/** How much of a "Game title size" change the big title and the info line follow (all of it would not fit on one line). */
+export const TITLE_SCALE_SHARE = 0.35;
 /** The title and the info line never grow past this share of the screen width (toward the wheel). */
 export const INFO_MAX_WIDTH_PCT = 58;
 

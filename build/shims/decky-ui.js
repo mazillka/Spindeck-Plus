@@ -16,4 +16,6 @@ export const {
   showContextMenu,
   showModal,
   ModalRoot,
+  findModuleExport,
+  findVar,
 } = D;

@@ -1,6 +1,6 @@
 // One line of game info under the title, with small line icons:
 // playtime · last played · achievements (+ bar) · friends playing (only if any).
-import { CSSProperties, ReactNode } from "react";
+import { ReactNode } from "react";
 import { AchievementProgress } from "./games";
 
 const PATHS = {
@@ -40,7 +40,7 @@ const TEXT = "#c8d1dc";
 function Item({ icon, color = TEXT, children }: { icon: keyof typeof PATHS; color?: string; children?: ReactNode }) {
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color }}>
-      <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none" }}>
+      <svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none" }}>
         {PATHS[icon]}
       </svg>
       {children}
@@ -54,17 +54,17 @@ export function InfoRow({
   ach,
   friends,
   accent,
-  style,
+  scale,
 }: {
   playtime: string;
   lastPlayed: string | null;
   ach: AchievementProgress | null;
   friends: string | null;
   accent: string;
-  style?: CSSProperties;
+  scale: number;
 }) {
   return (
-    <span className="dw-info" style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 13, letterSpacing: "0.06em", ...style }}>
+    <span className="dw-info" style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 13 * scale, letterSpacing: "0.06em" }}>
       <Item icon="clock">{playtime}</Item>
       {lastPlayed && <Item icon="recent">{lastPlayed}</Item>}
       {ach && (

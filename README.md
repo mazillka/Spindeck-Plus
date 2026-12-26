@@ -27,6 +27,7 @@
 | Trackpad circle (left by default) | Spin the wheel |
 | D-pad ◀ ▶ | Previous / next game |
 | L1 / R1 | The view you assigned to each in the panel (off until you pick one) |
+| Touch | Tap a game to bring it to the pointer; tap the selected one for Ⓐ |
 | Ⓐ | Open the game's page (or launch the game, with "Ⓐ launches the game" on in the panel) |
 | Ⓧ | With "Ⓐ launches the game" on: open the game's page |
 | ≡ | Steam's game menu (Play, Properties, …) |
@@ -49,7 +50,7 @@ Spindeck isn't in the Decky store. It installs from this repository's releases.
    - **Install Plugin from ZIP**: pick the zip after downloading it on the Deck.
 4. Open Quick Access → Spindeck. The wheel replaces the home screen right away.
 
-**Updates (1.4.1 and later):** press **Check for updates** at the bottom of the Spindeck panel. It tells you whether you're up to date or which version is available; if you choose **Update to vX**, Decky asks you to confirm once and replaces the plugin in place, keeping your settings. Spindeck never checks on its own: GitHub's public API is contacted only when you press the button. To try versions before they're stable, set **Update channel** (just above the button) to **Pre-release**: the check then also offers pre-releases, and moves on to the stable version once it's out. You can always update by installing the newer zip the same way as above.
+**Updates (1.4.1 and later):** press **Check for updates** at the bottom of the Spindeck panel. It tells you whether you're up to date or which version is available; if you choose **Update to vX**, Decky asks you to confirm once and replaces the plugin in place, keeping your settings. Spindeck never checks on its own: GitHub's public API is contacted only when you press the button. To try versions before they're stable, set **Update channel** (just above the button) to **Pre-release**: the check then also offers pre-releases, and moves on to the stable version once it's out. You can also install the newer zip the same way as above, but Decky removes the old copy first, so **installing by hand resets Spindeck's settings**.
 
 ## Uninstalling leaves nothing behind
 

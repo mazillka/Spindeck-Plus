@@ -214,8 +214,11 @@ const ui = {
     record("showModal");
     return { Close: close, Update() {} };
   },
-  showContextMenu: (el) => {
-    record("showContextMenu");
+  // Decky's finders over Steam's modules: exports, and (Decky 4) variables Steam doesn't export.
+  findModuleExport: (filter) => [hapticService].find(filter),
+  findVar: (filter) => [hapticService, AppMenu, appMenuOptions].find(filter),
+  showContextMenu: (el, _anchor, options) => {
+    record("showContextMenu", el.props?.overview?.appid, options);
     setLayer("menu", el);
   },
   Navigation: {
@@ -319,12 +322,16 @@ window.SteamClient = {
   Settings: { GetCurrentLanguage: async () => params.get("lang") ?? "english" },
 };
 window.SteamUIStore = { m_GamepadUIAudioStore: { PlayAudioURL: (url) => record("sound", url.split("/").pop()) } };
-// Steam's webpack bundle: only the haptic service is provided (the native ≡ menu
-// isn't, so the plugin falls back to the game page, as on a client it can't read).
-const modules = { 1: () => "PlaySteamDeckHaptic Playing legacy haptics" };
-const req = (id) => (id === "1" || id === 1 ? { svc: { PlaySteamDeckHaptic: (...a) => record("haptic", ...a) } } : {});
-req.m = modules;
-window.webpackChunksteamui = { push: ([, , cb]) => cb(req) };
+// Steam's internals, reached only through Decky's finders above. AppMenu has the shape
+// of Steam's own wrapper (client of 2026-12): the plugin recognises it by its source.
+const hapticService = { PlaySteamDeckHaptic: (...a) => record("haptic", ...a) };
+const AppMenuBody = ({ overview }) => <button onClick={() => setLayer("menu", null)}>Play {overview.display_name}</button>;
+function AppMenu(props) {
+  return <AppMenuBody navigator={{}} instance={{}} {...props} />;
+}
+function appMenuOptions() {
+  return { bFitToWindow: true };
+}
 
 /** Rub the trackpad in a circle: `degrees` clockwise (negative = counter-clockwise). */
 async function circle(degrees, pad = "left") {
