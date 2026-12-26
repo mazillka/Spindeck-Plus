@@ -6,6 +6,8 @@ button, input { font: inherit; }
 
 /* Steam's header: fixed, 40px, see-through on the home (the plugin clears/paints it). */
 .steam-header { position: fixed; top: 0; left: 0; right: 0; height: 40px; z-index: 6001; display: flex; align-items: center; gap: 12px; padding: 0 12px; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(20px); }
+/* Steam's button bar: covers the bottom 42 px of the page, as on the Deck. */
+.steam-footer { position: fixed; left: 0; right: 0; bottom: 0; height: 42px; z-index: 6000; box-sizing: border-box; padding: 11px 25px; background: #000; font-weight: 700; pointer-events: none; }
 .steam-search { height: 28px; width: 220px; border: 0; border-radius: 4px; padding: 0 10px; background: #ffffff1a; color: #fff; }
 .dev-nav { margin-left: auto; display: flex; gap: 6px; }
 .dev-nav button { border: 0; border-radius: 4px; padding: 4px 10px; background: #ffffff1f; color: #cfd6de; cursor: pointer; }

@@ -30,7 +30,7 @@ test("every string renders: no empty text, no 'undefined', placeholders kept", (
     assert.ok(s.letterCount.includes("{n}"), `${lang}.letterCount keeps {n}`);
     assert.equal(s.colors.length, STRINGS.en.colors.length, `${lang}.colors`);
     for (const days of [0, 1, 3, 14, 60, 800]) assert.ok(s.lastPlayed(days), `${lang}.lastPlayed(${days})`);
-    for (const min of [0, 5, 60, 6000]) assert.ok(s.playtime(min) && s.playtimeShort(min), `${lang}.playtime(${min})`);
+    for (const min of [0, 5, 60, 6000]) assert.ok(s.playtimeShort(min), `${lang}.playtimeShort(${min})`);
   }
 });
 

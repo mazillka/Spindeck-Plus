@@ -43,6 +43,27 @@ export const Icons = {
 };
 
 /** A button's text with its icon in front (Decky's ButtonItem has no icon slot of its own). */
+/** Text with Ⓐ / Ⓧ drawn as button badges: Steam's font has no such glyphs, and the fallback's look squashed. */
+export function ButtonText({ text }: { text: string }) {
+  return (
+    // One element: Steam's label is a flex box, which would drop the spaces between loose parts.
+    <span>
+      {text.split(/([ⒶⓍ])/).map((part, i) =>
+        i % 2 ? (
+          <span
+            key={i}
+            style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "1.25em", height: "1.25em", borderRadius: "50%", border: "1px solid currentColor", boxSizing: "border-box", fontSize: "0.8em", fontWeight: 700, lineHeight: 1, verticalAlign: "0.08em" }}
+          >
+            {part === "Ⓐ" ? "A" : "X"}
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </span>
+  );
+}
+
 export const IconLabel = ({ icon: I, children }: { icon: () => ReactNode; children?: ReactNode }) => (
   <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
     <I />

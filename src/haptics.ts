@@ -1,11 +1,11 @@
-import { findModuleExports } from "./webpack";
+import { findModuleExport } from "@decky/ui";
 import { debug } from "./log";
 // Wheel haptic "tick", played exactly like Steam's own radial menu does.
 //
 // Confirmed on device (SteamOS 3.8, Steam client 2026-09):
-//  - Steam's haptic service (module containing "PlaySteamDeckHaptic" and
-//    "Playing legacy haptics") exposes PlaySteamDeckHaptic(location, type, intensity, dBGain)
-//    and finds the Steam Deck controller itself.
+//  - Steam's haptic service exposes PlaySteamDeckHaptic(location, type, intensity, dBGain)
+//    and finds the Steam Deck controller itself. Decky's finder reaches it, whatever
+//    bundler this Steam client was built with.
 //  - Haptic type enum: { Tick: 1, Click: 2 }.
 //  - Location values, tested one by one on device: 1 = RIGHT pad, 2 = LEFT pad,
 //    3 and 4 = no vibration. (An earlier guess of 3/4 from code usage was wrong.)
@@ -27,10 +27,8 @@ const SEARCH_RETRY_MS = 5000;
 function findService(): any | null {
   if (service || Date.now() < retryAt) return service;
   try {
-    const mod = findModuleExports("PlaySteamDeckHaptic", "Playing legacy haptics");
-    for (const v of Object.values(mod ?? {})) {
-      if (v && typeof (v as any).PlaySteamDeckHaptic === "function") return (service = v);
-    }
+    service = findModuleExport((e) => typeof e?.PlaySteamDeckHaptic === "function") ?? null;
+    if (service) return service;
     debug("haptic", "haptic service not found");
   } catch (e) {
     debug("haptic", "search failed", e);

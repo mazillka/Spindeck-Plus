@@ -10,6 +10,9 @@ declare module "@decky/ui" {
   export const staticClasses: any;
   export function showContextMenu(el: any, anchor?: any, opts?: any): void;
   export function showModal(el: any): any;
+  export function findModuleExport(filter: (e: any) => boolean): any;
+  /** Any variable inside Steam's modules, exported or not. Decky 4 and newer. */
+  export const findVar: ((filter: (v: any) => boolean) => any) | undefined;
   export enum GamepadButton {
     INVALID, OK, CANCEL, SECONDARY, OPTIONS, BUMPER_LEFT, BUMPER_RIGHT, TRIGGER_LEFT, TRIGGER_RIGHT,
     DIR_UP, DIR_DOWN, DIR_LEFT, DIR_RIGHT, SELECT, START, LSTICK_CLICK, RSTICK_CLICK, LSTICK_TOUCH,

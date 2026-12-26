@@ -25,7 +25,7 @@ import { SafeBoundary, teardownAll } from "./safety";
 import { sweepLeftovers } from "./steamDom";
 import { checkNow, resetUpdateCheck, startUpdate, UpdateChannel, useUpdateCheck } from "./updater";
 import { ReactNode, useEffect, useRef, useState } from "react";
-import { IconLabel, Icons } from "./icons";
+import { ButtonText, IconLabel, Icons } from "./icons";
 import {
   PadSide,
   SortMode,
@@ -33,14 +33,13 @@ import {
   WheelSettings,
   placement,
   initSettings,
+  DEFAULTS,
   updateSettings,
   useSettings,
   useSettingsLoaded,
 } from "./settings";
 
 const ROUTE = "/spindeck";
-
-// Steam Deck home route. Verify on your client version if the wheel never shows.
 
 /**
  * Text field that keeps its own state while you type (so the panel doesn't
@@ -73,7 +72,7 @@ function DeferredTextField({ label, initial, onCommit }: { label: ReactNode; ini
         clearTimeout(timer.current);
         timer.current = setTimeout(commit, 1200);
       }}
-      onBlur={commit}
+      onBlur={() => timer.current && commit()} // only what was typed: passing through must not save the default text
     />
   );
 }
@@ -196,14 +195,14 @@ function QuickAccessPanel() {
 
       <PanelSection title={t.personalize}>
         <PanelSectionRow>
-          <DeferredTextField key={`${loaded}-${padRev}`} label={<IconLabel icon={Icons.text}>{t.ownerLabel}</IconLabel>} initial={s.ownerText} onCommit={(v) => updateSettings({ ownerText: v })} />
+          <DeferredTextField key={`${loaded}-${padRev}-${t.language}`} label={<IconLabel icon={Icons.text}>{t.ownerLabel}</IconLabel>} initial={s.ownerText ?? t.defaultOwner} onCommit={(v) => updateSettings({ ownerText: v })} />
         </PanelSectionRow>
         {korean && (
           <PanelSectionRow>
             <ButtonItem
               layout="below"
               description={t.hangulDesc}
-              onClick={() => openHangulPad(t.ownerLabel, s.ownerText, (v) => { updateSettings({ ownerText: v }); setPadRev((r) => r + 1); })}
+              onClick={() => openHangulPad(t.ownerLabel, s.ownerText ?? t.defaultOwner, (v) => { updateSettings({ ownerText: v }); setPadRev((r) => r + 1); })}
             >
               <IconLabel icon={Icons.hangul}>{t.hangulFor(t.ownerLabel)}</IconLabel>
             </ButtonItem>
@@ -228,6 +227,7 @@ function QuickAccessPanel() {
       <PanelSection title={t.library}>
         <PanelSectionRow>
           <DropdownItem
+            layout="below"
             icon={<Icons.library />}
             label={t.view}
             bottomSeparator="none"
@@ -238,6 +238,7 @@ function QuickAccessPanel() {
         </PanelSectionRow>
         <PanelSectionRow>
           <DropdownItem
+            layout="below"
             icon={<Icons.sort />}
             label={t.sort}
             indentLevel={1}
@@ -256,6 +257,7 @@ function QuickAccessPanel() {
       <PanelSection title={t.display}>
         <PanelSectionRow>
           <DropdownItem
+            layout="below"
             icon={<Icons.layout />}
             label={t.layout}
             description={t.layoutDesc}
@@ -267,10 +269,11 @@ function QuickAccessPanel() {
               { data: "top", label: t.layoutTop },
             ]}
             selectedOption={sideLayout ? (s.layout === "opposite" ? "opposite" : "side") : s.layout}
-            onChange={(o) => updateSettings({ layout: o.data as WheelPosition })}
+            onChange={(o) => updateSettings({ layout: o.data as WheelPosition, wheelXPct: -1 })}
           />
         </PanelSectionRow>
-        {/* Bottom / top: where the wheel's centre sits, left edge (0) to right edge (100). */}
+        {/* Bottom / top: where the wheel's centre sits, left edge (0) to right edge (100).
+            Picking a position or a trackpad puts it back in the trackpad's corner. */}
         {(s.layout === "bottom" || s.layout === "top") && (
           <PanelSectionRow>
             <SliderField
@@ -297,7 +300,7 @@ function QuickAccessPanel() {
           <SliderField
             icon={<Icons.capsule />}
             label={t.capsuleSize}
-            description={t.base100}
+            description={t.defaultIs(Math.round(DEFAULTS.capsuleScale * 100))}
             min={60}
             max={160}
             step={10}
@@ -310,7 +313,7 @@ function QuickAccessPanel() {
           <SliderField
             icon={<Icons.textSize />}
             label={t.textSize}
-            description={t.base100}
+            description={t.defaultIs(Math.round(DEFAULTS.textScale * 100))}
             min={70}
             max={160}
             step={10}
@@ -332,6 +335,7 @@ function QuickAccessPanel() {
       <PanelSection title={t.controls}>
         <PanelSectionRow>
           <DropdownItem
+            layout="below"
             icon={<Icons.trackpad />}
             label={t.pad}
             rgOptions={[
@@ -339,14 +343,14 @@ function QuickAccessPanel() {
               { data: "right", label: t.right },
             ]}
             selectedOption={s.rotatePad}
-            onChange={(o) => updateSettings({ rotatePad: o.data as PadSide })}
+            onChange={(o) => updateSettings({ rotatePad: o.data as PadSide, wheelXPct: -1 })}
           />
         </PanelSectionRow>
         <PanelSectionRow>
           <ToggleField icon={<Icons.circle />} label={t.circle} description={t.circleDesc} indentLevel={1} checked={s.rawPadApi} onChange={(v) => updateSettings({ rawPadApi: v })} />
         </PanelSectionRow>
         <PanelSectionRow>
-          <ToggleField icon={<Icons.aButton />} label={t.aLaunches} description={t.aLaunchesDesc} checked={s.aLaunches} onChange={(v) => updateSettings({ aLaunches: v })} />
+          <ToggleField icon={<Icons.aButton />} label={<ButtonText text={t.aLaunches} />} description={<ButtonText text={t.aLaunchesDesc} />} checked={s.aLaunches} onChange={(v) => updateSettings({ aLaunches: v })} />
         </PanelSectionRow>
       </PanelSection>
 
@@ -393,9 +397,10 @@ function QuickAccessPanel() {
       <PanelSection title={t.general}>
         <PanelSectionRow>
           <DropdownItem
+            layout="below"
             icon={<Icons.language />}
             label={t.language === "Language" ? "Language" : `${t.language} / Language`}
-            description={`${t.langAuto}: ${detected.raw} (${detected.source})`}
+            description={(s.language ?? "auto") === "auto" ? `${detected.raw} (${detected.source})` : undefined}
             rgOptions={[{ data: "auto", label: t.langAuto }, ...LANGS.map((l) => ({ data: l.lang, label: l.name }))]}
             selectedOption={s.language ?? "auto"}
             onChange={(o) => updateSettings({ language: o.data as LangSetting })}
@@ -448,6 +453,7 @@ function ShelfPicker({ t, s }: { t: Strings; s: WheelSettings }) {
     <>
       <PanelSectionRow>
         <DropdownItem
+          layout="below"
           icon={<Icons.bumper />}
           label={label}
           bottomSeparator={view ? "none" : "standard"}
@@ -458,7 +464,7 @@ function ShelfPicker({ t, s }: { t: Strings; s: WheelSettings }) {
       </PanelSectionRow>
       {view && (
         <PanelSectionRow>
-          <DropdownItem icon={<Icons.sort />} label={t.sort} indentLevel={1} rgOptions={sorts} selectedOption={sort} onChange={(o) => set({ [sortKey]: o.data as SortMode })} />
+          <DropdownItem layout="below" icon={<Icons.sort />} label={t.sort} indentLevel={1} rgOptions={sorts} selectedOption={sort} onChange={(o) => set({ [sortKey]: o.data as SortMode })} />
         </PanelSectionRow>
       )}
     </>
@@ -520,6 +526,7 @@ function UpdateRow({ t }: { t: Strings }) {
     <>
       <PanelSectionRow>
         <DropdownItem
+          layout="below"
           icon={<Icons.channel />}
           label={t.updateChannel}
           description={t.updateChannelDesc}

@@ -117,3 +117,27 @@ test("update: refused from anywhere but this repo's releases", async () => {
   assert.equal(await startUpdate({ ...info, url: "https://github.com/someone/spindeck/releases/download/v1/spindeck-1.5.0.zip" }), false);
   assert.deepEqual(installs, []);
 });
+
+test("update: refused when the settings can't be protected", async (t) => {
+  t.after(() => (globalThis.backend.prepare_update = async () => true));
+  const installs = decky();
+  globalThis.backend.prepare_update = async () => false;
+  assert.equal(await startUpdate(info), false);
+  globalThis.backend.prepare_update = async () => Promise.reject(new Error("backend gone"));
+  assert.equal(await startUpdate(info), false);
+  assert.deepEqual(installs, []);
+});
+
+test("update: sent to a manual install, the settings are protected for it too", async () => {
+  decky();
+  await startUpdate({ ...info, hash: "" });
+  assert.deepEqual(calls.map(([n]) => n), ["prepare_update"]);
+});
+
+test("stable channel, only pre-releases published (GitHub: 404): up to date, not an error", async () => {
+  globalThis.fetch = async () => ({ ok: false, status: 404 });
+  await checkNow("stable");
+  assert.deepEqual(useUpdateCheck(), { kind: "latest", version: "1.4.1" });
+  await checkNow("prerelease");
+  assert.equal(useUpdateCheck().kind, "error", "the release list itself is never 404");
+});

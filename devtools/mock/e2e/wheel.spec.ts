@@ -99,14 +99,14 @@ test("L1 / R1 switch to the assigned views", async ({ page }) => {
 
 test("a setting changed in Quick Access survives a reload (saved by main.py)", async ({ page }) => {
   await open(page, undefined, "?qam");
-  const toggle = qam(page).getByRole("switch", { name: "Ⓐ launches the game" });
+  const toggle = qam(page).locator(".field", { hasText: "launches the game" }).getByRole("switch");
   await expect(toggle).toHaveAttribute("aria-checked", "false");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-checked", "true");
   await page.waitForTimeout(600); // the settings write is debounced
   await page.reload();
   await page.waitForFunction(() => (window as any).mock?.ready);
-  await expect(qam(page).getByRole("switch", { name: "Ⓐ launches the game" })).toHaveAttribute("aria-checked", "true");
+  await expect(qam(page).locator(".field", { hasText: "launches the game" }).getByRole("switch")).toHaveAttribute("aria-checked", "true");
 });
 
 const DIGEST = "b".repeat(64);

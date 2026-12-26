@@ -33,7 +33,7 @@ export function placement(pos: WheelPosition, padLeft: boolean, wheelXPct = -1):
 
 export interface WheelSettings {
   homeEnabled: boolean;   // replace the Steam home screen with the wheel
-  ownerText: string;      // bottom-left title, e.g. "j1의 스팀덱"
+  ownerText: string | null; // bottom-left title, e.g. "j1의 스팀덱"; null = the default in the UI language
   subtitleText: string;   // optional second line
   accentColor: string;    // CSS color for highlights
   baseView: string;           // main wheel: "base:installed" / "base:all" or a Steam collection id
@@ -68,9 +68,9 @@ export interface WheelSettings {
   barLook?: { color: string; image: string; backdrop: string }; // Steam's opaque top bar, learned
 }
 
-const DEFAULTS: WheelSettings = {
+export const DEFAULTS: WheelSettings = {
   homeEnabled: true,
-  ownerText: "나의 스팀덱",
+  ownerText: null,
   subtitleText: "",
   accentColor: "#66c0f4",
   baseView: "base:installed",
@@ -93,7 +93,7 @@ const DEFAULTS: WheelSettings = {
   hapticEnabled: true,
   hapticLevel: 7,
   odometerTurns: 0,
-  settingsVersion: 7,
+  settingsVersion: 8,
   rawPadApi: true,
   stepDegrees: 40,
   hapticDegrees: 5,
@@ -108,6 +108,8 @@ const backendSet = callable<[settings: WheelSettings], boolean>("set_settings");
 
 let current: WheelSettings = { ...DEFAULTS };
 let loaded = false;
+let fileRead = false; // the saved file (or that there is none) is known: only then may we write
+let unsaved: Partial<WheelSettings> = {}; // changes made before that, applied on top of the file
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
@@ -115,8 +117,7 @@ export async function initSettings() {
   let needsSave = false;
   try {
     const saved = await backendGet();
-    // Default bottom text in the UI language, until the user sets their own.
-    const merged: any = { ...DEFAULTS, ownerText: STRINGS[getLang()].defaultOwner, ...(saved ?? {}) };
+    const merged: any = { ...DEFAULTS, ...(saved ?? {}) };
     // Older saves stored a boolean instead of a scope.
     if (saved && "installedOnly" in saved && !("libraryScope" in saved)) {
       merged.libraryScope = (saved as any).installedOnly ? "installed" : "all";
@@ -144,6 +145,12 @@ export async function initSettings() {
     }
     // Only keys this version knows: anything an older (or test) build saved is dropped.
     current = Object.fromEntries(Object.entries(merged).filter(([k]) => k in DEFAULTS || k === "barLook")) as any;
+    // v8: the default bottom text was saved as if the user had typed it, so it never
+    // followed a language change. Only the current language's default: it looks the same now.
+    if (v < 8 && current.ownerText === STRINGS[getLang()].defaultOwner) current.ownerText = null;
+    current = { ...current, ...unsaved };
+    unsaved = {};
+    fileRead = true;
     if (needsSave) backendSet(current).catch(() => {});
   } catch (e) {
     console.error("[Spindeck] failed to load settings", e);
@@ -152,8 +159,8 @@ export async function initSettings() {
   emit();
 }
 
-/** False until the saved file was read: never save derived values before that. */
-export const settingsLoaded = () => loaded;
+/** False until the saved file was read (also after a failed read): never save derived values before that. */
+export const settingsLoaded = () => fileRead;
 
 export function getSettings(): WheelSettings {
   return current;
@@ -162,12 +169,17 @@ export function getSettings(): WheelSettings {
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 export function updateSettings(patch: Partial<WheelSettings>) {
   current = { ...current, ...patch };
+  if (!fileRead) unsaved = { ...unsaved, ...patch };
   emit();
   // Debounce so typing in a text field doesn't write the file on every key.
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    backendSet(current).catch((e) => console.error("[Spindeck] failed to save settings", e));
-  }, 400);
+  saveTimer = setTimeout(save, 400);
+}
+async function save() {
+  // The read failed at start: writing now would replace the user's file with defaults.
+  if (!fileRead) await initSettings();
+  if (!fileRead) return;
+  backendSet(current).catch((e) => console.error("[Spindeck] failed to save settings", e));
 }
 
 const subscribe = (l: () => void) => (listeners.add(l), () => void listeners.delete(l));

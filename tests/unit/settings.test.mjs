@@ -17,7 +17,7 @@ test("no saved file: defaults, nothing written", async () => {
   const m = await load(null);
   assert.equal(m.settingsLoaded(), true);
   assert.equal(m.getSettings().aLaunches, false, "Ⓐ opens the game page by default");
-  assert.equal(m.getSettings().settingsVersion, 7);
+  assert.equal(m.getSettings().settingsVersion, 8);
   assert.deepEqual(saves(), []);
 });
 
@@ -28,7 +28,7 @@ test("old save (v3): every later migration applied once, then saved", async () =
   assert.equal(s.stepDegrees, 40, "v5: tuned step");
   assert.equal(s.hapticLevel, 7, "v6: old default strength moved");
   assert.equal(s.heroScale, 95, "v7: old default hero size moved");
-  assert.equal(s.settingsVersion, 7);
+  assert.equal(s.settingsVersion, 8);
   assert.equal(s.ownerText, "mine", "user values kept");
   assert.equal(saves().length, 1);
 });
@@ -43,7 +43,7 @@ test("v5 save: only v6/v7 run, and only on values still at the old default", asy
 });
 
 test("current save: untouched and not rewritten", async () => {
-  const m = await load({ settingsVersion: 7, hapticLevel: 5, heroScale: 105 });
+  const m = await load({ settingsVersion: 8, hapticLevel: 5, heroScale: 105 });
   assert.equal(m.getSettings().hapticLevel, 5);
   assert.equal(m.getSettings().heroScale, 105);
   assert.deepEqual(saves(), []);
@@ -94,4 +94,42 @@ test("wheel position: the shape, the side and where the wheel centre sits", asyn
   for (const [pos, padLeft, pct, layout, flip, wheelX] of cases) {
     assert.deepEqual(placement(pos, padLeft, pct), { layout, flip, wheelX }, `${pos}, ${padLeft ? "left" : "right"} pad, ${pct}`);
   }
+});
+
+test("failed read: the file is never overwritten with defaults, and later changes land on top of it", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  t.mock.method(console, "error", () => {});
+  const flush = async () => {
+    t.mock.timers.tick(400);
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+  };
+  const m = await load(null);
+  const fresh = await import("../../src/settings.ts?case=failed-read");
+  let broken = true;
+  globalThis.backend.get_settings = async () => {
+    if (broken) throw new Error("I/O error");
+    return { settingsVersion: 8, ownerText: "mine", l1View: "favorite" };
+  };
+  await fresh.initSettings();
+  assert.equal(fresh.settingsLoaded(), false, "derived values (odometer) must wait");
+  fresh.updateSettings({ soundEnabled: false });
+  await flush();
+  assert.deepEqual(saves(), [], "still unreadable: nothing written");
+  broken = false;
+  fresh.updateSettings({ hapticLevel: 3 });
+  await flush();
+  assert.equal(saves().length, 1);
+  const { ownerText, l1View, soundEnabled, hapticLevel } = saves()[0];
+  assert.deepEqual({ ownerText, l1View, soundEnabled, hapticLevel }, { ownerText: "mine", l1View: "favorite", soundEnabled: false, hapticLevel: 3 });
+});
+
+test("v8: a saved default bottom text follows the language again; any other text stays", async () => {
+  const { STRINGS } = await import("../../src/i18n.ts");
+  const { getLang } = await import("../../src/locale.ts");
+  const now = STRINGS[getLang()].defaultOwner;
+  const text = async (settingsVersion, ownerText) => (await load({ settingsVersion, ownerText })).getSettings().ownerText;
+  assert.equal(await text(7, now), null);
+  assert.equal(await text(7, "mine"), "mine");
+  assert.equal(await text(7, ""), "", "cleared on purpose");
+  assert.equal(await text(8, now), now, "typed later");
 });

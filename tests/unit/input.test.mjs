@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 const { subscribeKeyboardAnalogWheel } = await import("../../src/padInput.ts");
+const { steamExports } = await import("./stubs/decky-ui.mjs");
 const { wheelTick } = await import("../../src/haptics.ts");
 
 function fakeInput({ registerThrows = false } = {}) {
@@ -51,11 +52,8 @@ test("trackpad circle: if Steam's analog API fails, the action set is never left
 test("haptics: found once Steam has loaded its module, even if it wasn't there at first", (t) => {
   t.mock.timers.enable({ apis: ["Date"] });
   const ticks = [];
-  wheelTick("left", false, 5); // no webpack bundle yet → silently nothing
-  const mod = { svc: { PlaySteamDeckHaptic: (...a) => ticks.push(a) } };
-  const req = (id) => (id === "7" ? mod : {});
-  req.m = { 7: () => "PlaySteamDeckHaptic Playing legacy haptics" };
-  globalThis.webpackChunksteamui = { push: ([, , cb]) => cb(req) };
+  wheelTick("left", false, 5); // not loaded yet → silently nothing
+  steamExports.push(null, { PlaySteamDeckHaptic: (...a) => ticks.push(a) });
   wheelTick("left", false, 5);
   assert.deepEqual(ticks, [], "not searched again on every tick");
   t.mock.timers.tick(6000);

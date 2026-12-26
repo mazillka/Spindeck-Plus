@@ -46,9 +46,11 @@ class Plugin:
             return data if isinstance(data, dict) else None
         except FileNotFoundError:
             return None
-        except Exception as e:
-            decky.logger.error(f"failed to read settings: {e}")
+        except ValueError as e:
+            decky.logger.error(f"settings file is corrupted, using defaults: {e}")
             return None
+        # Any other error (I/O, permissions) goes to the panel: the file may be fine,
+        # so it must not be taken for "nothing saved" and overwritten.
 
     async def set_settings(self, settings: dict) -> bool:
         if not isinstance(settings, dict):

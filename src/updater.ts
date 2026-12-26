@@ -68,6 +68,8 @@ function toInfo(rel: any): UpdateInfo | null {
 async function checkForUpdate(channel: UpdateChannel): Promise<UpdateInfo | "latest" | null> {
   try {
     const res = await fetch(channel === "prerelease" ? RELEASES_LIST_API : RELEASES_API, { headers: { Accept: "application/vnd.github+json" } });
+    // GitHub's "latest" is 404 while a repository has only pre-releases: nothing newer to offer.
+    if (res.status === 404 && channel === "stable") return "latest";
     if (!res.ok) {
       debug("update", "check failed", res.status);
       return null;
@@ -92,8 +94,11 @@ async function checkForUpdate(channel: UpdateChannel): Promise<UpdateInfo | "lat
 
 const prepareUpdate = callable<[], boolean>("prepare_update");
 
-/** Ask Decky to install the release over us. false → this Decky can't do it from here. */
+/** Ask Decky to install the release over us. false → it can't be done from here, install by hand. */
 export async function startUpdate(info: UpdateInfo): Promise<boolean> {
+  // First, so a refusal below is covered too: the user then installs the zip by hand,
+  // and Decky uninstalls us for that just the same.
+  const marked = await prepareUpdate().catch((e) => (debug("update", "prepare failed", e), false));
   // Decky skips its sha256 check when the hash is empty: without GitHub's digest
   // (or from anywhere but this repo's releases) the zip must be installed by hand.
   if (!info.hash || !info.url.startsWith(DOWNLOAD_PREFIX)) {
@@ -105,10 +110,9 @@ export async function startUpdate(info: UpdateInfo): Promise<boolean> {
     debug("update", "Decky's installer isn't reachable from here");
     return false;
   }
-  try {
-    await prepareUpdate();
-  } catch (e) {
-    debug("update", "prepare failed", e);
+  if (!marked) {
+    debug("update", "no update marker: installing now would delete the settings");
+    return false;
   }
   try {
     await backend.call("utilities/install_plugin", info.url, "Spindeck", info.version, info.hash, INSTALL_TYPE_UPDATE);
