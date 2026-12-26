@@ -4,7 +4,7 @@
   "description": "Rotary-wheel game launcher for Steam Deck with personalized title",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mazillka/spindeck"
+    "url": "https://github.com/mazillka/Spindeck-Plus"
   },
   "type": "module",
   "scripts": {
