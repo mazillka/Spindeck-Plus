@@ -65,13 +65,32 @@ jobs:
     uses: ./.github/workflows/scan.yml
     secrets: inherit
 
+  # What DeckyHub reads from the zip (name, version = tag, this repository), checked before it's public.
+  # A job of its own: the registry's code never runs where the zip is built or signed.
+  check:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: mazillka/deckyhub-registry
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: plugin
+      - run: python3 scripts/check_release.py plugin/spindeckplus-*.zip --tag "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY"
+
   publish:
-    needs: [build, scan]
+    needs: [build, check, scan]
     # A broken scan job never holds a release back: the notes say so.
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.check.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      # Signing the build attestation below: a Sigstore certificate (id-token) and storing it (attestations).
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -80,6 +99,12 @@ jobs:
         continue-on-error: true
         with:
           name: clamav-report
+
+      # A signed record that this workflow built this exact zip from this tag, checked with
+      # `gh attestation verify <zip> --repo <this repository>`. It says how it was built, not what the code does.
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: spindeckplus-*.zip
 
       - name: Security checks in the notes
         run: |
@@ -104,6 +129,7 @@ jobs:
             printf '\n## Security checks\n\n- **Virus scan:** %s\n' "$scan"
             line VirusTotal "$VT_RESULT" "$VT_DETECTIONS" "$VT_URL"
             line MetaDefender "$MD_RESULT" "$MD_DETECTIONS" "$MD_URL"
+            echo "- **Build attestation:** GitHub holds a signed record that this repository's release workflow built \`$zip\` from this tag. Check it with \`gh attestation verify $zip --repo ${GITHUB_REPOSITORY}\`."
             echo "- **Code analysis:** GitHub [CodeQL](https://github.com/${GITHUB_REPOSITORY}/actions/workflows/codeql.yml) checks the Python and TypeScript code on every change."
           } >> notes.md
         env:

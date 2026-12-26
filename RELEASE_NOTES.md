@@ -1,5 +1,33 @@
 # Release notes
 
+## 1.5.1
+
+### What's new in 1.5.1
+
+A small update: hidden games stay hidden, and the plugin knows its new address, [mazillka/Spindeck-Plus](https://github.com/mazillka/Spindeck-Plus).
+
+**Coming from 1.5.0? This one update needs a manual step.** 1.5.0 only accepts downloads from the old address, so its **Update** button can't install this version. To keep your settings:
+1. In the panel, press **Check for updates**, then **Update**. It says to install by hand, and protects your settings for the next 10 minutes.
+2. Install the zip below within that time.
+
+From 1.5.1 on, **Update** works by itself again.
+
+**Fixed**
+- 🙈 **Games you've hidden in Steam** no longer show up on the wheel when it lists your whole library or a collection.
+
+**Changed**
+- 🏠 **New address.** The plugin's updates and links use the new repository, so DeckyHub recognises it by its current name.
+- 🔏 **Signed builds.** GitHub now keeps a signed record that each zip was built from this repository's code.
+
+**Install:** Decky → Developer → Install Plugin from URL →
+https://github.com/mazillka/Spindeck-Plus/releases/download/v1.5.1/spindeckplus-1.5.1.zip
+
+New here? See the [README](https://github.com/mazillka/Spindeck-Plus#readme) for the full feature list.
+
+---
+Tested on a Steam Deck in game mode.
+Free and open source, based on [Spindeck by justinca92](https://github.com/justinca92/spindeck).
+
 ## 1.5.0
 
 ### What's new in 1.5.0

@@ -46,6 +46,19 @@ test("collections: Favorites first, Hidden never offered, no duplicates", () => 
   assert.deepEqual(ids(loadCollectionGames("c1", "alpha")), [10, 20], "a collection includes uninstalled games");
 });
 
+test("games hidden in Steam stay off the wheel, its collections and their counts", () => {
+  const saved = globalThis.collectionStore;
+  const withHidden = { id: "c1", displayName: "RPGs", allApps: apps, visibleApps: [apps[0], apps[2]] }; // Hades is hidden
+  globalThis.collectionStore = { GetCollection: (id) => (id === "favorite" ? null : withHidden), userCollections: [withHidden] };
+  try {
+    assert.deepEqual(ids(loadGames(false, "alpha")), [10, 30]);
+    assert.deepEqual(ids(loadCollectionGames("c1", "alpha")), [10, 30]);
+    assert.equal(listCollections()[0].count, 2);
+  } finally {
+    globalThis.collectionStore = saved;
+  }
+});
+
 test("a broken Steam store gives an empty wheel, not a crash", () => {
   const saved = globalThis.collectionStore;
   globalThis.collectionStore = { GetCollection: () => { throw new Error("changed"); } };

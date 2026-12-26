@@ -1,6 +1,6 @@
 {
   "name": "spindeck-plus",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Rotary-wheel game launcher for Steam Deck with personalized title",
   "repository": {
     "type": "git",
