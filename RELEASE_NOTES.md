@@ -1,5 +1,20 @@
 # Release notes
 
+## 1.5.2-rc.2
+
+### What's new in 1.5.2-rc.2
+
+A test version with stronger haptics.
+
+**New**
+- 💪 **Stronger haptics:** the **Haptic strength** slider now goes up to 12.
+- 📳 **Every turn vibrates:** D-pad and touch turns tick like trackpad and roulette spins.
+
+**Try it on your Deck:** set **Haptic strength** to 12, then turn the wheel with the trackpad, the D-pad, a tap and Ⓨ.
+
+**Install:** Decky → Developer → Install Plugin from URL →
+https://github.com/mazillka/Spindeck-Plus/releases/download/v1.5.2-rc.2/spindeckplus-1.5.2-rc.2.zip
+
 ## 1.5.2-rc.1
 
 ### What's new in 1.5.2-rc.1

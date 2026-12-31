@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.2-rc.2 — 2026-12-31
+
+### Changed
+- **Haptic strength** goes up to 12 (+9 dB; 9 was the ceiling, 0 dB). The default and saved settings are unchanged.
+- **D-pad and touch turns** give the same haptic tick as trackpad and roulette spins.
+
 ## 1.5.2-rc.1 — 2026-12-31
 
 ### Fixed

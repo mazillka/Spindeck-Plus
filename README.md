@@ -18,7 +18,7 @@
 ## Features
 
 - **Wheel home screen.** Your games sit on a dial, with the selected game's art behind it. A [Decky Loader](https://decky.xyz) plugin: Steam's own home is one switch away.
-- **Trackpad circles.** Rub the trackpad to spin the wheel. It clicks with Steam's own haptic tick, with adjustable strength. The D-pad and touch work too.
+- **Trackpad circles.** Rub the trackpad to spin the wheel. It clicks with Steam's own haptic tick, with adjustable strength. The D-pad and touch work too, with the same tick.
 - **Game info at a glance.** Playtime, when you last played, achievements, and how many friends are playing it right now.
 - **Today's game.** Can't decide? Press Ⓨ and a roulette picks one for you. Press it again to stop it on the spot.
 - **More than one list.** The main wheel, L1 and R1 can each show installed games, the whole library, ★ Favorites or any Steam collection, each with its own sort.

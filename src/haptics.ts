@@ -37,8 +37,8 @@ function findService(): any | null {
   return null;
 }
 
-/** Strength level 1–9 → dB gain: 1 = -24 dB … 5 = -12 dB (Steam's radial menu) … 9 = 0 dB. */
-export const levelToDb = (level: number) => -24 + (Math.max(1, Math.min(9, Math.round(level))) - 1) * 3;
+/** Strength level 1–12 → dB gain: 1 = -24 dB … 5 = -12 dB (Steam's radial menu) … 12 = +9 dB. */
+export const levelToDb = (level: number) => -24 + (Math.max(1, Math.min(12, Math.round(level))) - 1) * 3;
 
 const TICK = 1;
 
