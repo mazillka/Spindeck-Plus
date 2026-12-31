@@ -21,7 +21,7 @@ import { useT, Strings } from "./i18n";
 import { HOME_ROUTE, installHomePatch, removeHomePatch } from "./homePatch";
 import { PLUGIN_VERSION, REPO_URL } from "./links";
 import { SafeBoundary, teardownAll } from "./safety";
-import { sweepLeftovers } from "./steamDom";
+import { focusFirstIn, sweepLeftovers } from "./steamDom";
 import { checkNow, resetUpdateCheck, startUpdate, UpdateChannel, useUpdateCheck } from "./updater";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { ButtonText, IconLabel, Icons } from "./icons";
@@ -39,6 +39,10 @@ import {
 } from "./settings";
 
 const ROUTE = "/spindeck-plus";
+
+type Category = "personalize" | "library" | "display" | "controls" | "general";
+/** Kept while Steam runs: reopening the panel lands on the page you were on. */
+let lastCategory: Category | null = null;
 
 /**
  * Text field that keeps its own state while you type (so the panel doesn't
@@ -165,249 +169,334 @@ function QuickAccessPanel() {
   const t = useT();
   const korean = useLang() === "ko"; // Hangul keypad buttons only for a Korean Steam UI
   const sideLayout = placement(s.layout, false).layout === "side"; // side or opposite edge (or a value this build doesn't know)
-  // Grouped by what you're changing, most-used first. Options that only matter
-  // because of another one sit indented right under it.
-  return (
+  // A short main screen with one row per group (most-used first, with its current
+  // value), each opening its own page. Options that only matter because of
+  // another one sit indented right under it.
+  const [cat, setCat] = useState<Category | null>(lastCategory);
+  const box = useRef<HTMLDivElement>(null);
+  const from = useRef<Category | null | undefined>(undefined); // set once you've moved between pages
+  const open = (next: Category | null) => {
+    from.current = cat;
+    lastCategory = next;
+    setCat(next);
+  };
+  const back = () => open(null);
+  // The focused button just went away: focus Back, or the row you came from.
+  useEffect(() => {
+    if (from.current === undefined) return;
+    focusFirstIn(box.current?.querySelector(cat ? "[data-back]" : `[data-cat="${from.current}"]`));
+  }, [cat]);
+  const update = useUpdateCheck();
+  const sortNames: Record<SortMode, string> = { recent: t.recent, alpha: t.alpha, playtime: t.byPlaytime };
+  const layoutNames: Record<WheelPosition, string> = { side: t.layoutSide, opposite: t.layoutOpposite, bottom: t.layoutBottom, center: t.layoutCenter, top: t.layoutTop };
+  const mainView = viewOptions(t, false).find((o) => o.data === s.baseView)?.label ?? t.installed;
+  const categories: [Category, () => ReactNode, string, string][] = [
+    ["personalize", Icons.text, t.personalize, s.ownerText ?? t.defaultOwner],
+    ["library", Icons.library, t.library, `${mainView} · ${sortNames[s.sortMode]}`],
+    ["display", Icons.layout, t.display, layoutNames[s.layout] ?? t.layoutSide],
+    ["controls", Icons.trackpad, t.controls, `${t.pad}: ${s.rotatePad === "right" ? t.right : t.left}`],
+    ["general", Icons.language, t.general, update.kind === "available" ? t.updateTo(update.info.version) : `v${PLUGIN_VERSION}`],
+  ];
+  const page = (
     <>
-      <PanelSection>
-        <PanelSectionRow>
-          <ToggleField
-            icon={<Icons.wheel />}
-            label={t.homeToggle}
-            description={t.homeToggleDesc}
-            checked={s.homeEnabled}
-            onChange={(v) => updateSettings({ homeEnabled: v })}
-          />
-        </PanelSectionRow>
-        <PanelSectionRow>
-          <ButtonItem
-            layout="below"
-            onClick={() => {
-              Navigation.CloseSideMenus();
-              Navigation.Navigate(s.homeEnabled ? HOME_ROUTE : ROUTE);
-            }}
-          >
-            <IconLabel icon={Icons.open}>{t.openWheel}</IconLabel>
-          </ButtonItem>
-        </PanelSectionRow>
-      </PanelSection>
-
-      <PanelSection title={t.personalize}>
-        <PanelSectionRow>
-          <DeferredTextField key={`${loaded}-${padRev}-${t.language}`} label={<IconLabel icon={Icons.text}>{t.ownerLabel}</IconLabel>} initial={s.ownerText ?? t.defaultOwner} onCommit={(v) => updateSettings({ ownerText: v })} />
-        </PanelSectionRow>
-        {korean && (
+      {!cat && (
+        <>
+          <PanelSection>
+            <PanelSectionRow>
+              <ToggleField
+                icon={<Icons.wheel />}
+                label={t.homeToggle}
+                description={t.homeToggleDesc}
+                checked={s.homeEnabled}
+                onChange={(v) => updateSettings({ homeEnabled: v })}
+              />
+            </PanelSectionRow>
+            <PanelSectionRow>
+              <ButtonItem
+                layout="below"
+                onClick={() => {
+                  Navigation.CloseSideMenus();
+                  Navigation.Navigate(s.homeEnabled ? HOME_ROUTE : ROUTE);
+                }}
+              >
+                <IconLabel icon={Icons.open}>{t.openWheel}</IconLabel>
+              </ButtonItem>
+            </PanelSectionRow>
+          </PanelSection>
+          <PanelSection>
+            {categories.map(([id, Icon, title, summary]) => (
+              <PanelSectionRow key={id}>
+                <div data-cat={id}>
+                  <ButtonItem layout="below" description={summary} onClick={() => open(id)}>
+                    <IconLabel icon={Icon}>{title}</IconLabel>
+                  </ButtonItem>
+                </div>
+              </PanelSectionRow>
+            ))}
+          </PanelSection>
+        </>
+      )}
+      {cat && (
+        <PanelSection>
           <PanelSectionRow>
-            <ButtonItem
-              layout="below"
-              description={t.hangulDesc}
-              onClick={() => openHangulPad(t.ownerLabel, s.ownerText ?? t.defaultOwner, (v) => { updateSettings({ ownerText: v }); setPadRev((r) => r + 1); })}
-            >
-              <IconLabel icon={Icons.hangul}>{t.hangulFor(t.ownerLabel)}</IconLabel>
-            </ButtonItem>
+            <div data-back="">
+              <ButtonItem layout="below" onClick={back}>
+                <IconLabel icon={Icons.back}>{t.back}</IconLabel>
+              </ButtonItem>
+            </div>
           </PanelSectionRow>
-        )}
-        <PanelSectionRow>
-          <DeferredTextField key={`${loaded}-${padRev}`} label={<IconLabel icon={Icons.subtitle}>{t.subLabel}</IconLabel>} initial={s.subtitleText} onCommit={(v) => updateSettings({ subtitleText: v })} />
-        </PanelSectionRow>
-        {korean && (
+        </PanelSection>
+      )}
+
+      {cat === "personalize" && (
+        <PanelSection title={t.personalize}>
           <PanelSectionRow>
-            <ButtonItem
-              layout="below"
-              onClick={() => openHangulPad(t.subTitle, s.subtitleText, (v) => { updateSettings({ subtitleText: v }); setPadRev((r) => r + 1); })}
-            >
-              <IconLabel icon={Icons.hangul}>{t.hangulFor(t.subTitle)}</IconLabel>
-            </ButtonItem>
+            <DeferredTextField key={`${loaded}-${padRev}-${t.language}`} label={<IconLabel icon={Icons.text}>{t.ownerLabel}</IconLabel>} initial={s.ownerText ?? t.defaultOwner} onCommit={(v) => updateSettings({ ownerText: v })} />
           </PanelSectionRow>
-        )}
-        <AccentPicker t={t} value={s.accentColor} onChange={(v) => updateSettings({ accentColor: v })} />
-      </PanelSection>
+          {korean && (
+            <PanelSectionRow>
+              <ButtonItem
+                layout="below"
+                description={t.hangulDesc}
+                onClick={() => openHangulPad(t.ownerLabel, s.ownerText ?? t.defaultOwner, (v) => { updateSettings({ ownerText: v }); setPadRev((r) => r + 1); })}
+              >
+                <IconLabel icon={Icons.hangul}>{t.hangulFor(t.ownerLabel)}</IconLabel>
+              </ButtonItem>
+            </PanelSectionRow>
+          )}
+          <PanelSectionRow>
+            <DeferredTextField key={`${loaded}-${padRev}`} label={<IconLabel icon={Icons.subtitle}>{t.subLabel}</IconLabel>} initial={s.subtitleText} onCommit={(v) => updateSettings({ subtitleText: v })} />
+          </PanelSectionRow>
+          {korean && (
+            <PanelSectionRow>
+              <ButtonItem
+                layout="below"
+                onClick={() => openHangulPad(t.subTitle, s.subtitleText, (v) => { updateSettings({ subtitleText: v }); setPadRev((r) => r + 1); })}
+              >
+                <IconLabel icon={Icons.hangul}>{t.hangulFor(t.subTitle)}</IconLabel>
+              </ButtonItem>
+            </PanelSectionRow>
+          )}
+          <AccentPicker t={t} value={s.accentColor} onChange={(v) => updateSettings({ accentColor: v })} />
+        </PanelSection>
+      )}
 
-      <PanelSection title={t.library}>
-        <PanelSectionRow>
-          <DropdownItem
-            layout="below"
-            icon={<Icons.library />}
-            label={t.view}
-            bottomSeparator="none"
-            rgOptions={viewOptions(t, false)}
-            selectedOption={viewOptions(t, false).some((o) => o.data === s.baseView) ? s.baseView : "base:installed"}
-            onChange={(o) => updateSettings({ baseView: o.data as string })}
-          />
-        </PanelSectionRow>
-        <PanelSectionRow>
-          <DropdownItem
-            layout="below"
-            icon={<Icons.sort />}
-            label={t.sort}
-            indentLevel={1}
-            rgOptions={[
-              { data: "recent", label: t.recent },
-              { data: "alpha", label: t.alpha },
-              { data: "playtime", label: t.byPlaytime },
-            ]}
-            selectedOption={s.sortMode}
-            onChange={(o) => updateSettings({ sortMode: o.data as SortMode })}
-          />
-        </PanelSectionRow>
-        <ShelfPicker t={t} s={s} />
-      </PanelSection>
+      {cat === "library" && (
+        <PanelSection title={t.library}>
+          <PanelSectionRow>
+            <DropdownItem
+              layout="below"
+              icon={<Icons.library />}
+              label={t.view}
+              bottomSeparator="none"
+              rgOptions={viewOptions(t, false)}
+              selectedOption={viewOptions(t, false).some((o) => o.data === s.baseView) ? s.baseView : "base:installed"}
+              onChange={(o) => updateSettings({ baseView: o.data as string })}
+            />
+          </PanelSectionRow>
+          <PanelSectionRow>
+            <DropdownItem
+              layout="below"
+              icon={<Icons.sort />}
+              label={t.sort}
+              indentLevel={1}
+              rgOptions={[
+                { data: "recent", label: t.recent },
+                { data: "alpha", label: t.alpha },
+                { data: "playtime", label: t.byPlaytime },
+              ]}
+              selectedOption={s.sortMode}
+              onChange={(o) => updateSettings({ sortMode: o.data as SortMode })}
+            />
+          </PanelSectionRow>
+          <ShelfPicker t={t} s={s} />
+        </PanelSection>
+      )}
 
-      <PanelSection title={t.display}>
-        <PanelSectionRow>
-          <DropdownItem
-            layout="below"
-            icon={<Icons.layout />}
-            label={t.layout}
-            description={t.layoutDesc}
-            rgOptions={[
-              { data: "side", label: t.layoutSide },
-              { data: "opposite", label: t.layoutOpposite },
-              { data: "bottom", label: t.layoutBottom },
-              { data: "center", label: t.layoutCenter },
-              { data: "top", label: t.layoutTop },
-            ]}
-            selectedOption={sideLayout ? (s.layout === "opposite" ? "opposite" : "side") : s.layout}
-            onChange={(o) => updateSettings({ layout: o.data as WheelPosition, wheelXPct: -1 })}
-          />
-        </PanelSectionRow>
-        {/* Bottom / top: where the wheel's centre sits, left edge (0) to right edge (100).
-            Picking a position or a trackpad puts it back in the trackpad's corner. */}
-        {(s.layout === "bottom" || s.layout === "top") && (
+      {cat === "display" && (
+        <PanelSection title={t.display}>
+          <PanelSectionRow>
+            <DropdownItem
+              layout="below"
+              icon={<Icons.layout />}
+              label={t.layout}
+              description={t.layoutDesc}
+              rgOptions={[
+                { data: "side", label: t.layoutSide },
+                { data: "opposite", label: t.layoutOpposite },
+                { data: "bottom", label: t.layoutBottom },
+                { data: "center", label: t.layoutCenter },
+                { data: "top", label: t.layoutTop },
+              ]}
+              selectedOption={sideLayout ? (s.layout === "opposite" ? "opposite" : "side") : s.layout}
+              onChange={(o) => updateSettings({ layout: o.data as WheelPosition, wheelXPct: -1 })}
+            />
+          </PanelSectionRow>
+          {/* Bottom / top: where the wheel's centre sits, left edge (0) to right edge (100).
+              Picking a position or a trackpad puts it back in the trackpad's corner. */}
+          {(s.layout === "bottom" || s.layout === "top") && (
+            <PanelSectionRow>
+              <SliderField
+                icon={<Icons.layout />}
+                label={t.wheelX}
+                description={t.wheelXDesc}
+                indentLevel={1}
+                min={0}
+                max={100}
+                step={5}
+                value={Math.round(placement(s.layout, s.rotatePad === "left", s.wheelXPct).wheelX * 100)}
+                showValue
+                onChange={(v) => updateSettings({ wheelXPct: v })}
+              />
+            </PanelSectionRow>
+          )}
+          <PanelSectionRow>
+            <SliderField icon={<Icons.size />} label={t.wheelSize} description={t.pctOfWidth} min={30} max={60} step={2} value={s.wheelSizePct} showValue onChange={(v) => updateSettings({ wheelSizePct: v })} />
+          </PanelSectionRow>
+          <PanelSectionRow>
+            <SliderField icon={<Icons.visible />} label={t.visible} min={5} max={15} step={2} value={s.visibleCount} showValue onChange={(v) => updateSettings({ visibleCount: v })} />
+          </PanelSectionRow>
           <PanelSectionRow>
             <SliderField
-              icon={<Icons.layout />}
-              label={t.wheelX}
-              description={t.wheelXDesc}
-              indentLevel={1}
-              min={0}
-              max={100}
-              step={5}
-              value={Math.round(placement(s.layout, s.rotatePad === "left", s.wheelXPct).wheelX * 100)}
+              icon={<Icons.capsule />}
+              label={t.capsuleSize}
+              description={t.defaultIs(Math.round(DEFAULTS.capsuleScale * 100))}
+              min={60}
+              max={160}
+              step={10}
+              value={Math.round(s.capsuleScale * 100)}
               showValue
-              onChange={(v) => updateSettings({ wheelXPct: v })}
+              onChange={(v) => updateSettings({ capsuleScale: v / 100 })}
             />
           </PanelSectionRow>
-        )}
-        <PanelSectionRow>
-          <SliderField icon={<Icons.size />} label={t.wheelSize} description={t.pctOfWidth} min={30} max={60} step={2} value={s.wheelSizePct} showValue onChange={(v) => updateSettings({ wheelSizePct: v })} />
-        </PanelSectionRow>
-        <PanelSectionRow>
-          <SliderField icon={<Icons.visible />} label={t.visible} min={5} max={15} step={2} value={s.visibleCount} showValue onChange={(v) => updateSettings({ visibleCount: v })} />
-        </PanelSectionRow>
-        <PanelSectionRow>
-          <SliderField
-            icon={<Icons.capsule />}
-            label={t.capsuleSize}
-            description={t.defaultIs(Math.round(DEFAULTS.capsuleScale * 100))}
-            min={60}
-            max={160}
-            step={10}
-            value={Math.round(s.capsuleScale * 100)}
-            showValue
-            onChange={(v) => updateSettings({ capsuleScale: v / 100 })}
-          />
-        </PanelSectionRow>
-        <PanelSectionRow>
-          <SliderField
-            icon={<Icons.textSize />}
-            label={t.textSize}
-            description={t.defaultIs(Math.round(DEFAULTS.textScale * 100))}
-            min={70}
-            max={160}
-            step={10}
-            value={Math.round(s.textScale * 100)}
-            showValue
-            onChange={(v) => updateSettings({ textScale: v / 100 })}
-          />
-        </PanelSectionRow>
-        <PanelSectionRow>
-          <SliderField icon={<Icons.hero />} label={t.heroSize} description={t.pctOfWidth} min={40} max={150} step={5} value={s.heroScale} showValue onChange={(v) => updateSettings({ heroScale: v })} />
-        </PanelSectionRow>
-        {sideLayout && (
           <PanelSectionRow>
-            <ToggleField icon={<Icons.history />} label={t.heroV130} description={t.heroV130Desc} indentLevel={1} checked={s.heroV130} onChange={(v) => updateSettings({ heroV130: v })} />
-          </PanelSectionRow>
-        )}
-      </PanelSection>
-
-      <PanelSection title={t.controls}>
-        <PanelSectionRow>
-          <DropdownItem
-            layout="below"
-            icon={<Icons.trackpad />}
-            label={t.pad}
-            rgOptions={[
-              { data: "left", label: t.left },
-              { data: "right", label: t.right },
-            ]}
-            selectedOption={s.rotatePad}
-            onChange={(o) => updateSettings({ rotatePad: o.data as PadSide, wheelXPct: -1 })}
-          />
-        </PanelSectionRow>
-        <PanelSectionRow>
-          <ToggleField icon={<Icons.circle />} label={t.circle} description={t.circleDesc} indentLevel={1} checked={s.rawPadApi} onChange={(v) => updateSettings({ rawPadApi: v })} />
-        </PanelSectionRow>
-        <PanelSectionRow>
-          <ToggleField icon={<Icons.aButton />} label={<ButtonText text={t.aLaunches} />} description={<ButtonText text={t.aLaunchesDesc} />} checked={s.aLaunches} onChange={(v) => updateSettings({ aLaunches: v })} />
-        </PanelSectionRow>
-      </PanelSection>
-
-      <PanelSection title={t.feedback}>
-        <PanelSectionRow>
-          <ToggleField icon={<Icons.haptic />} label={t.haptic} description={t.hapticDesc} checked={s.hapticEnabled} onChange={(v) => updateSettings({ hapticEnabled: v })} />
-        </PanelSectionRow>
-        {s.hapticEnabled && (
-          <PanelSectionRow>
-            <ToggleField
-              icon={<Icons.deck />}
-              label={t.deckOnlyHaptics}
-              description={t.deckOnlyHapticsDesc}
-              indentLevel={1}
-              checked={s.deckOnlyHaptics}
-              onChange={(v) => updateSettings({ deckOnlyHaptics: v })}
+            <SliderField
+              icon={<Icons.textSize />}
+              label={t.textSize}
+              description={t.defaultIs(Math.round(DEFAULTS.textScale * 100))}
+              min={70}
+              max={160}
+              step={10}
+              value={Math.round(s.textScale * 100)}
+              showValue
+              onChange={(v) => updateSettings({ textScale: v / 100 })}
             />
           </PanelSectionRow>
-        )}
-        <PanelSectionRow>
-          <ToggleField icon={<Icons.sound />} label={t.sound} description={t.soundDesc} checked={s.soundEnabled} onChange={(v) => updateSettings({ soundEnabled: v })} />
-        </PanelSectionRow>
-      </PanelSection>
+          <PanelSectionRow>
+            <SliderField icon={<Icons.hero />} label={t.heroSize} description={t.pctOfWidth} min={40} max={150} step={5} value={s.heroScale} showValue onChange={(v) => updateSettings({ heroScale: v })} />
+          </PanelSectionRow>
+          {sideLayout && (
+            <PanelSectionRow>
+              <ToggleField icon={<Icons.history />} label={t.heroV130} description={t.heroV130Desc} indentLevel={1} checked={s.heroV130} onChange={(v) => updateSettings({ heroV130: v })} />
+            </PanelSectionRow>
+          )}
+        </PanelSection>
+      )}
 
-      <PanelSection title={t.general}>
-        <PanelSectionRow>
-          <DropdownItem
-            layout="below"
-            icon={<Icons.language />}
-            label={t.language === "Language" ? "Language" : `${t.language} / Language`}
-            description={(s.language ?? "auto") === "auto" ? `${detected.raw} (${detected.source})` : undefined}
-            rgOptions={[{ data: "auto", label: t.langAuto }, ...LANGS.map((l) => ({ data: l.lang, label: l.name }))]}
-            selectedOption={s.language ?? "auto"}
-            onChange={(o) => updateSettings({ language: o.data as LangSetting })}
-          />
-        </PanelSectionRow>
-        <UpdateRow t={t} />
-        <PanelSectionRow>
-          <ButtonItem layout="below" description={t.reloadDesc} onClick={() => requestWheelReset()}>
-            <IconLabel icon={Icons.reload}>{t.reload}</IconLabel>
-          </ButtonItem>
-        </PanelSectionRow>
-      </PanelSection>
+      {cat === "controls" && (
+        <PanelSection title={t.controls}>
+          <PanelSectionRow>
+            <DropdownItem
+              layout="below"
+              icon={<Icons.trackpad />}
+              label={t.pad}
+              rgOptions={[
+                { data: "left", label: t.left },
+                { data: "right", label: t.right },
+              ]}
+              selectedOption={s.rotatePad}
+              onChange={(o) => updateSettings({ rotatePad: o.data as PadSide, wheelXPct: -1 })}
+            />
+          </PanelSectionRow>
+          <PanelSectionRow>
+            <ToggleField icon={<Icons.circle />} label={t.circle} description={t.circleDesc} indentLevel={1} checked={s.rawPadApi} onChange={(v) => updateSettings({ rawPadApi: v })} />
+          </PanelSectionRow>
+          <PanelSectionRow>
+            <ToggleField icon={<Icons.aButton />} label={<ButtonText text={t.aLaunches} />} description={<ButtonText text={t.aLaunchesDesc} />} checked={s.aLaunches} onChange={(v) => updateSettings({ aLaunches: v })} />
+          </PanelSectionRow>
+        </PanelSection>
+      )}
 
-      <PanelSection title={t.about}>
-        <PanelSectionRow>
-          <ButtonItem layout="below" onClick={() => openExternal(REPO_URL)}>
-            <IconLabel icon={Icons.github}>{t.sourceAndUpdates}</IconLabel>
-          </ButtonItem>
-        </PanelSectionRow>
-        <PanelSectionRow>
-          <div style={{ padding: "6px 0 2px", fontSize: 12, lineHeight: 1.6, color: "#8b929a", textAlign: "center" }}>
-            <div>Spindeck Plus v{PLUGIN_VERSION}</div>
-            {s.odometerTurns >= 1 && <div>{t.odometer(Math.floor(s.odometerTurns).toLocaleString())}</div>}
-          </div>
-        </PanelSectionRow>
-      </PanelSection>
+      {cat === "controls" && (
+        <PanelSection title={t.feedback}>
+          <PanelSectionRow>
+            <ToggleField icon={<Icons.haptic />} label={t.haptic} description={t.hapticDesc} checked={s.hapticEnabled} onChange={(v) => updateSettings({ hapticEnabled: v })} />
+          </PanelSectionRow>
+          {s.hapticEnabled && (
+            <PanelSectionRow>
+              <ToggleField
+                icon={<Icons.deck />}
+                label={t.deckOnlyHaptics}
+                description={t.deckOnlyHapticsDesc}
+                indentLevel={1}
+                checked={s.deckOnlyHaptics}
+                onChange={(v) => updateSettings({ deckOnlyHaptics: v })}
+              />
+            </PanelSectionRow>
+          )}
+          <PanelSectionRow>
+            <ToggleField icon={<Icons.sound />} label={t.sound} description={t.soundDesc} checked={s.soundEnabled} onChange={(v) => updateSettings({ soundEnabled: v })} />
+          </PanelSectionRow>
+        </PanelSection>
+      )}
+
+      {cat === "general" && (
+        <PanelSection title={t.general}>
+          <PanelSectionRow>
+            <DropdownItem
+              layout="below"
+              icon={<Icons.language />}
+              label={t.language === "Language" ? "Language" : `${t.language} / Language`}
+              description={(s.language ?? "auto") === "auto" ? `${detected.raw} (${detected.source})` : undefined}
+              rgOptions={[{ data: "auto", label: t.langAuto }, ...LANGS.map((l) => ({ data: l.lang, label: l.name }))]}
+              selectedOption={s.language ?? "auto"}
+              onChange={(o) => updateSettings({ language: o.data as LangSetting })}
+            />
+          </PanelSectionRow>
+          <UpdateRow t={t} />
+          <PanelSectionRow>
+            <ButtonItem layout="below" description={t.reloadDesc} onClick={() => requestWheelReset()}>
+              <IconLabel icon={Icons.reload}>{t.reload}</IconLabel>
+            </ButtonItem>
+          </PanelSectionRow>
+        </PanelSection>
+      )}
+
+      {cat === "general" && (
+        <PanelSection title={t.about}>
+          <PanelSectionRow>
+            <ButtonItem layout="below" onClick={() => openExternal(REPO_URL)}>
+              <IconLabel icon={Icons.github}>{t.sourceAndUpdates}</IconLabel>
+            </ButtonItem>
+          </PanelSectionRow>
+          <PanelSectionRow>
+            <div style={{ padding: "6px 0 2px", fontSize: 12, lineHeight: 1.6, color: "#8b929a", textAlign: "center" }}>
+              <div>Spindeck Plus v{PLUGIN_VERSION}</div>
+              {s.odometerTurns >= 1 && <div>{t.odometer(Math.floor(s.odometerTurns).toLocaleString())}</div>}
+            </div>
+          </PanelSectionRow>
+        </PanelSection>
+      )}
     </>
+  );
+  // Ⓑ on a page goes back to the main screen instead of leaving the plugin.
+  return (
+    <div ref={box} data-spindeck-panel="">
+      {cat ? (
+        <Focusable
+          onCancelButton={(e: any) => {
+            e?.stopPropagation?.();
+            e?.preventDefault?.();
+            back();
+          }}
+          onCancelActionDescription={t.back}
+        >
+          {page}
+        </Focusable>
+      ) : (
+        page
+      )}
+    </div>
   );
 }
 

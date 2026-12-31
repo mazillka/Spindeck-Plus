@@ -37,3 +37,6 @@ export async function homeReady(page: Page) {
   await expect(title(page)).toBeVisible();
   await page.waitForTimeout(900);
 }
+
+/** Opens one of the Quick Access panel's pages from its main screen. */
+export const openPage = (page: Page, id: "personalize" | "library" | "display" | "controls" | "general") => page.locator(`[data-cat="${id}"] .field`).click();

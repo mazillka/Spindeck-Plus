@@ -1,6 +1,6 @@
 // End to end: controller input on the wheel → what the plugin asks of Steam.
 import { expect, test } from "@playwright/test";
-import { backend, clearEvents, events, open, title, wheelReady } from "./helpers";
+import { backend, clearEvents, events, open, title, wheelReady, openPage } from "./helpers";
 
 const qam = (page) => page.getByLabel("Quick Access");
 
@@ -107,6 +107,7 @@ test("L1 / R1 switch to the assigned views", async ({ page }) => {
 
 test("a setting changed in Quick Access survives a reload (saved by main.py)", async ({ page }) => {
   await open(page, undefined, "?qam");
+  await openPage(page, "controls");
   const toggle = qam(page).locator(".field", { hasText: "launches the game" }).getByRole("switch");
   await expect(toggle).toHaveAttribute("aria-checked", "false");
   await toggle.click();
@@ -114,6 +115,7 @@ test("a setting changed in Quick Access survives a reload (saved by main.py)", a
   await page.waitForTimeout(600); // the settings write is debounced
   await page.reload();
   await page.waitForFunction(() => (window as any).mock?.ready);
+  await openPage(page, "controls");
   await expect(qam(page).locator(".field", { hasText: "launches the game" }).getByRole("switch")).toHaveAttribute("aria-checked", "true");
 });
 
@@ -127,6 +129,7 @@ const release = (digest: string | null) => ({
 test("in-panel update: Decky gets the release zip with GitHub's sha256", async ({ page }) => {
   await page.route("https://api.github.com/**", (r) => r.fulfill({ json: release(DIGEST) }));
   await open(page, undefined, "?qam");
+  await openPage(page, "general");
   await qam(page).getByText("Check for updates").click();
   await qam(page).getByText("Update to v9.9.9").click();
   await expect.poll(() => events(page, "decky")).toEqual([
@@ -141,6 +144,7 @@ test("update channel: Stable ignores pre-releases, Pre-release offers them (and 
   const rc = { tag_name: "v9.9.9-rc.1", prerelease: true, assets: [asset("9.9.9-rc.1")] };
   await page.route("https://api.github.com/**", (r) => r.fulfill({ json: r.request().url().endsWith("/latest") ? stable : [rc, stable] }));
   await open(page, undefined, "?qam");
+  await openPage(page, "general");
   await qam(page).getByText("Check for updates").click();
   await expect(qam(page).getByText(/You're up to date/)).toBeVisible();
   await qam(page).locator(".field", { hasText: "Update channel" }).click(); // Stable → Pre-release
@@ -154,6 +158,7 @@ test("update channel: Stable ignores pre-releases, Pre-release offers them (and 
 test("in-panel update without a digest: refused, manual install suggested", async ({ page }) => {
   await page.route("https://api.github.com/**", (r) => r.fulfill({ json: release(null) }));
   await open(page, undefined, "?qam");
+  await openPage(page, "general");
   await qam(page).getByText("Check for updates").click();
   await qam(page).getByText("Update to v9.9.9").click();
   await expect(qam(page).getByText("Install the new zip from GitHub")).toBeVisible();

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.2-rc.3 — 2026-12-31
+
+### Fixed
+- **Haptics went silent** on D-pad and roulette spins: current Steam clients dropped `RegisterForControllerListChanges`, so the Deck was assumed to be controller 0. It's now read from `ControllerStore`.
+- **Update channel** changed during a check: the old channel's answer is dropped.
+
+### Changed
+- **Haptics** use DeckyHub's `TriggerHapticPulse` (48 ms, both sides). The strength slider and the separate 5° trackpad detents are removed.
+- **Settings panel:** a main screen and five pages.
+
 ## 1.5.2-rc.2 — 2026-12-31
 
 ### Changed

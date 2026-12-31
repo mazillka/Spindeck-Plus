@@ -30,6 +30,7 @@ export const Icons = {
   trackpad: svg(<><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M9 13.5a3 3 0 1 0 3-3" /></>),
   circle: svg(<><path d="M20 12a8 8 0 1 1-3-6.2" /><path d="M20 4v4h-4" /></>),
   aButton: svg(<><circle cx="12" cy="12" r="9" /><path d="M9 16l3-8 3 8M10 13.5h4" /></>),
+  back: svg(<path d="M15 5l-7 7 7 7" />),
   haptic: svg(<><rect x="8" y="4" width="8" height="16" rx="2" /><path d="M4 9v6M20 9v6M2 11v2M22 11v2" /></>),
   strength: svg(<><path d="M5 18v-3M10 18v-6M15 18V9M20 18V6" /></>),
   deck: svg(<><rect x="2" y="7" width="20" height="10" rx="4" /><rect x="8" y="9" width="8" height="6" rx="1" /><circle cx="5" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></>),

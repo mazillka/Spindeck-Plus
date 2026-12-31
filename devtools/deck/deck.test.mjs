@@ -124,28 +124,41 @@ test("every control in the Quick Access panel can be reached with the D-pad", as
   await sleep(1500);
   // Opened by name when Decky shows its plugin list; it may already be on this panel.
   await quickAccess.eval(`[...document.querySelectorAll("button, .DialogButton")].find((el) => el.textContent.trim() === ${JSON.stringify(NAME)})?.click(); true`);
-  await waitFor(quickAccess, `document.body.innerText.includes(${JSON.stringify(`${NAME} v`)})`);
+  const PANEL = `document.querySelector("[data-spindeck-panel]")`;
+  await waitFor(quickAccess, `!!${PANEL}`);
+  await quickAccess.eval(`${PANEL}.querySelector("[data-back] button")?.click(); true`); // left on a page last time
+  await sleep(600);
   await press(BUTTON.RIGHT, 600);
-  for (let i = 0; i < 30; i++) await press(BUTTON.UP, 60);
+
   // ▼ only: ◀ ▶ would move the sliders. Every focused control gets a mark, until focus stays put at the end.
   const mark = `(() => { const el = document.querySelector(".gpfocus"); const seen = el?.dataset.dpadSeen; if (el) el.dataset.dpadSeen = "1"; return !seen; })()`;
-  for (let still = 0, i = 0; i < 80 && still < 3; i++) {
-    still = (await quickAccess.eval(mark)) ? 0 : still + 1;
-    await press(BUTTON.DOWN, 170);
+  async function walk(screen) {
+    for (let i = 0; i < 20; i++) await press(BUTTON.UP, 60);
+    for (let still = 0, i = 0; i < 60 && still < 3; i++) {
+      still = (await quickAccess.eval(mark)) ? 0 : still + 1;
+      await press(BUTTON.DOWN, 170);
+    }
+    const [count, missed] = await quickAccess.eval(`(() => {
+      const seen = "[data-dpad-seen]";
+      const panel = ${PANEL};
+      const controls = [...panel.querySelectorAll(".Focusable")].filter((el) => !el.querySelector(".Focusable") && el.getBoundingClientRect().height > 0);
+      // In a row of buttons (colours, the two pads) reaching one is enough: ◀ ▶ do the rest.
+      const row = (el) => { const group = el.parentElement.closest(".Focusable"); return group && panel.contains(group) && group !== panel ? group : el; };
+      return [controls.length, controls.filter((el) => !el.matches(seen) && !el.closest(seen) && !row(el).querySelector(seen)).map((el) => (el.textContent.trim() || el.className).slice(0, 80))];
+    })()`);
+    assert.ok(count >= 3, `${screen}: only ${count} controls found: the panel's markup changed`);
+    assert.deepEqual(missed, [], screen);
   }
-  const [count, missed] = await quickAccess.eval(`(() => {
-    const seen = "[data-dpad-seen]";
-    // The smallest element with both the home switch's section and the version line is the whole panel.
-    let panel = [...document.querySelectorAll("div")].filter((el) => el.textContent.includes(${JSON.stringify(`${NAME} v`)})).pop();
-    while (panel.querySelectorAll(".Focusable").length < 20) panel = panel.parentElement;
-    const controls = [...panel.querySelectorAll(".Focusable")].filter((el) => !el.querySelector(".Focusable") && el.getBoundingClientRect().height > 0);
-    // In a row of buttons (colours, the two pads) reaching one is enough: ◀ ▶ do the rest.
-    const row = (el) => { const group = el.parentElement.closest(".Focusable"); return group && panel.contains(group) && group !== panel ? group : el; };
-    return [controls.length, controls.filter((el) => !el.matches(seen) && !el.closest(seen) && !row(el).querySelector(seen)).map((el) => (el.textContent.trim() || el.className).slice(0, 80))];
-  })()`);
+
+  await walk("main screen");
+  for (const id of ["personalize", "library", "display", "controls", "general"]) {
+    await quickAccess.eval(`${PANEL}.querySelector('[data-cat="${id}"] button').click(); true`);
+    await sleep(600);
+    await walk(id);
+    await press(BUTTON.B, 900);
+    assert.ok(await quickAccess.eval(`!!${PANEL}?.querySelector('[data-cat="${id}"]')`), `Ⓑ on ${id} didn't go back to the main screen`);
+  }
   await shared.eval(`${MENUS}.CloseSideMenus(); true`);
-  assert.ok(count > 20, `only ${count} controls found: the panel's markup changed`);
-  assert.deepEqual(missed, []);
 });
 
 test("no errors from the plugin", () => assert.deepEqual(errors, []));

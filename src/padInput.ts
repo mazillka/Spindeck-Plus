@@ -21,9 +21,6 @@ export interface PadWheelOptions {
   stepDegrees: number;
   pad: "left" | "right";
   onStep: (dir: 1 | -1) => void;
-  /** Haptic detents, independent of game steps (analog path only): fires every `detentDegrees`. */
-  detentDegrees?: number;
-  onDetent?: () => void;
   /** Every accepted finger movement, radians, clockwise-positive (analog path only). */
   onTurn?: (dClockwise: number) => void;
 }
@@ -67,11 +64,6 @@ export function subscribeKeyboardAnalogWheel(opts: PadWheelOptions): () => void 
   if (!Input?.RegisterForControllerAnalogInputMessages || !Input?.SetKeyboardActionset) return () => {};
   const wanted = ANALOG_TYPE[opts.pad];
   const stepper = makeStepper(opts);
-  // Finer haptic "clicks" than game steps: a second accumulator on the same motion.
-  const detents =
-    opts.onDetent && opts.detentDegrees
-      ? makeStepper({ ...opts, stepDegrees: opts.detentDegrees, onStep: () => opts.onDetent!() })
-      : null;
   let last: number | null = null;
   let lastTime = 0;
 
@@ -92,7 +84,6 @@ export function subscribeKeyboardAnalogWheel(opts: PadWheelOptions): () => void 
       if (now - lastTime > ANALOG_GESTURE_GAP_MS) {
         last = null; // finger was lifted: new gesture
         stepper.reset();
-        detents?.reset();
       }
       lastTime = now;
       if (Math.hypot(x, y) < ANALOG_DEADZONE) return;
@@ -102,7 +93,6 @@ export function subscribeKeyboardAnalogWheel(opts: PadWheelOptions): () => void 
         const d = wrap(a - last);
         if (Math.abs(d) <= MAX_TURN_PER_MESSAGE) {
           stepper.add(-d);
-          detents?.add(-d);
           opts.onTurn?.(-d);
         }
       }

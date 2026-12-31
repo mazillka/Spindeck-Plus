@@ -18,7 +18,9 @@ const DECK_DEFAULT_INDEX = 0; // the Deck's built-in controller (seen on device)
 
 let known = false; // got a controller list at least once
 const deck = new Set<number>(); // controller indices that are the Deck itself
+const otherIdx = new Set<number>(); // indices known to be another controller
 let others = 0; // connected controllers that aren't the Deck
+let storeSeen = ""; // the controller store's last content, so it's parsed only when it changes
 let lastIdx: number | null = null; // controller index of the latest input we saw
 let activeIsDeck: boolean | null = null; // from Steam's "active controller" changes
 
@@ -27,7 +29,7 @@ function isDeck(c: any): boolean {
   if (/steam\s*deck|neptune|jupiter|galileo/i.test(name)) return true;
   const vid = Number(c?.unVendorID ?? c?.vendorId ?? -1);
   const pid = Number(c?.unProductID ?? c?.productId ?? -1);
-  return vid === VALVE_VENDOR_ID && pid === DECK_PRODUCT_ID;
+  return (vid === VALVE_VENDOR_ID && pid === DECK_PRODUCT_ID) || DECK_TYPES.includes(c?.eControllerType);
 }
 
 /** Steam's controller types for the Deck's built-in controls. */
@@ -37,11 +39,14 @@ const DECK_TYPES = [4, 10];
 export const storeControllers = (): any[] => (globalThis as any).ControllerStore?.GetControllers?.() ?? [];
 
 /** The Deck's own entry among them. */
-export const builtInController = () => storeControllers().find((c) => DECK_TYPES.includes(c.eControllerType) || isDeck(c));
+export const builtInController = () => storeControllers().find(isDeck);
 
 function readStore() {
   const list = storeControllers();
-  if (list.length) onList(list);
+  const key = list.map((c) => `${indexOf(c)}:${c?.eControllerType}`).join();
+  if (!list.length || key === storeSeen) return;
+  storeSeen = key;
+  onList(list);
 }
 
 function indexOf(c: any): number | null {
@@ -53,12 +58,16 @@ function onList(list: any) {
   try {
     const arr: any[] = Array.isArray(list) ? list : Array.isArray(list?.controllers) ? list.controllers : [];
     deck.clear();
+    otherIdx.clear();
     others = 0;
     for (const c of arr) {
       const i = indexOf(c);
-      if (isDeck(c) || DECK_TYPES.includes(c?.eControllerType)) {
+      if (isDeck(c)) {
         if (i !== null) deck.add(i);
-      } else others++;
+      } else {
+        others++;
+        if (i !== null) otherIdx.add(i);
+      }
     }
     known = arr.length > 0;
     debug("controllers", { deck: [...deck], others, list: arr });
@@ -74,7 +83,6 @@ function noteInput(idx: unknown) {
 
 /** Trackpad analog messages only come from the Deck (or a Steam Controller): learn its index while no Deck is known. */
 export function notePadInput(idx: unknown) {
-  readStore();
   if (typeof idx === "number" && idx >= 0 && !deck.size) {
     deck.add(idx);
     debug("controllers", "deck pad seen on controller", idx);
@@ -165,7 +173,9 @@ export function watchControllers() {
     known = false;
     activeIsDeck = null;
     deck.clear();
+    otherIdx.clear();
     others = 0;
+    storeSeen = "";
     lastIdx = null;
   });
 }
@@ -177,11 +187,10 @@ export function watchControllers() {
  */
 export function deckInHands(): boolean | null {
   readStore();
-  // The latest button/pad input says where the user is. Confirmed on device:
-  // RegisterForControllerInputMessages passes (controllerIndex, button, pressed),
-  // the Deck's own controls are index 0 and a DualSense was 15. The Deck's index
-  // is also learned from its trackpad messages; until then, 0 is assumed.
-  if (lastIdx !== null) return deck.size ? deck.has(lastIdx) : lastIdx === DECK_DEFAULT_INDEX;
+  // The latest button/pad input says where the user is. A number that's neither the
+  // Deck's nor a known other controller's counts as the Deck only if it's 0: older
+  // clients numbered it 0 in input messages (today's controller store says 15).
+  if (lastIdx !== null) return deck.has(lastIdx) || (!otherIdx.has(lastIdx) && lastIdx === DECK_DEFAULT_INDEX);
   if (activeIsDeck !== null) return activeIsDeck; // Steam's "active controller" changes
   if (!known) return null;
   if (others === 0) return true;
