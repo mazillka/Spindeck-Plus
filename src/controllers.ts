@@ -30,6 +30,20 @@ function isDeck(c: any): boolean {
   return vid === VALVE_VENDOR_ID && pid === DECK_PRODUCT_ID;
 }
 
+/** Steam's controller types for the Deck's built-in controls. */
+const DECK_TYPES = [4, 10];
+
+/** Steam's current controllers. Newer clients dropped RegisterForControllerListChanges. */
+export const storeControllers = (): any[] => (globalThis as any).ControllerStore?.GetControllers?.() ?? [];
+
+/** The Deck's own entry among them. */
+export const builtInController = () => storeControllers().find((c) => DECK_TYPES.includes(c.eControllerType) || isDeck(c));
+
+function readStore() {
+  const list = storeControllers();
+  if (list.length) onList(list);
+}
+
 function indexOf(c: any): number | null {
   const i = c?.nControllerIndex ?? c?.unControllerIndex ?? c?.controllerIndex ?? c?.nIndex;
   return typeof i === "number" ? i : null;
@@ -42,7 +56,7 @@ function onList(list: any) {
     others = 0;
     for (const c of arr) {
       const i = indexOf(c);
-      if (isDeck(c)) {
+      if (isDeck(c) || DECK_TYPES.includes(c?.eControllerType)) {
         if (i !== null) deck.add(i);
       } else others++;
     }
@@ -60,6 +74,7 @@ function noteInput(idx: unknown) {
 
 /** Trackpad analog messages only come from the Deck (or a Steam Controller): learn its index while no Deck is known. */
 export function notePadInput(idx: unknown) {
+  readStore();
   if (typeof idx === "number" && idx >= 0 && !deck.size) {
     deck.add(idx);
     debug("controllers", "deck pad seen on controller", idx);
@@ -161,6 +176,7 @@ export function watchControllers() {
  * null  = can't tell (no controller info from Steam).
  */
 export function deckInHands(): boolean | null {
+  readStore();
   // The latest button/pad input says where the user is. Confirmed on device:
   // RegisterForControllerInputMessages passes (controllerIndex, button, pressed),
   // the Deck's own controls are index 0 and a DualSense was 15. The Deck's index

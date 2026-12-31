@@ -1,3 +1,4 @@
+import { builtInController } from "./controllers";
 import { debug } from "./log";
 // Wheel haptics, the same pulse DeckyHub uses (deckyhub-plugin src/haptics.ts): one
 // long TriggerHapticPulse on both sides of the built-in controller, picked by feel on a
@@ -10,16 +11,13 @@ declare const SteamClient: any;
 export const PULSE_US = 48000;
 /** Fast turns (a step every few degrees) would otherwise blur into one buzz. */
 const MIN_GAP_MS = 40;
-/** Steam's controller types for the Deck's built-in controls. */
-const DECK_TYPES = [4, 10];
-
 let broken = false;
 let last = 0;
 
 function pulse() {
   if (broken) return;
   try {
-    const builtIn = (window as any).ControllerStore?.GetControllers()?.find((c: any) => DECK_TYPES.includes(c.eControllerType));
+    const builtIn = builtInController();
     if (!builtIn) return;
     for (const side of [0, 1]) SteamClient.Input.TriggerHapticPulse(builtIn.nControllerIndex, side, PULSE_US, 0);
   } catch (e) {

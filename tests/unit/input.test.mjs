@@ -54,7 +54,7 @@ test("haptics: DeckyHub's pulse on both sides of the built-in controller, fast t
   t.mock.timers.tick(1000);
   const pulses = [];
   globalThis.SteamClient = { Input: { TriggerHapticPulse: (...a) => pulses.push(a) } };
-  globalThis.window = { ControllerStore: { GetControllers: () => [{ eControllerType: 38, nControllerIndex: 1 }, { eControllerType: 4, nControllerIndex: 2 }] } };
+  globalThis.ControllerStore = { GetControllers: () => [{ eControllerType: 38, nControllerIndex: 1 }, { eControllerType: 4, nControllerIndex: 2 }] };
   wheelTick();
   wheelTick(); // within the gap: dropped
   assert.deepEqual(pulses, [[2, 0, 48000, 0], [2, 1, 48000, 0]]);

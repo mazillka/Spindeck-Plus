@@ -27,3 +27,20 @@ test("with no Deck in the controller list, the first pad used teaches which one 
   notePadInput(2);
   assert.equal(deckInHands(), true);
 });
+
+test("without the controller-list API, the Deck's number comes from Steam's controller store", () => {
+  teardownAll();
+  globalThis.SteamClient = { Input: {} };
+  globalThis.ControllerStore = {
+    GetControllers: () => [
+      { nControllerIndex: 15, eControllerType: 4 },
+      { nControllerIndex: 0, eControllerType: 38 },
+    ],
+  };
+  watchControllers();
+  notePadInput(0); // a Steam Controller's pad
+  assert.equal(deckInHands(), false);
+  notePadInput(15);
+  assert.equal(deckInHands(), true);
+  delete globalThis.ControllerStore;
+});
