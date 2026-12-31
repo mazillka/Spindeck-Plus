@@ -58,9 +58,9 @@ function noteInput(idx: unknown) {
   if (typeof idx === "number" && idx >= 0) lastIdx = idx;
 }
 
-/** Trackpad analog messages only come from the Deck (or a Steam Controller): learn its index. */
+/** Trackpad analog messages only come from the Deck (or a Steam Controller): learn its index while no Deck is known. */
 export function notePadInput(idx: unknown) {
-  if (typeof idx === "number" && idx >= 0 && !deck.has(idx)) {
+  if (typeof idx === "number" && idx >= 0 && !deck.size) {
     deck.add(idx);
     debug("controllers", "deck pad seen on controller", idx);
   }
