@@ -1,5 +1,24 @@
 # Release notes
 
+## 1.5.2-rc.3
+
+### What's new in 1.5.2-rc.3
+
+A test version with new settings pages and new haptics.
+
+**Changed**
+- ⚙️ **Settings in pages:** a short main screen with Personalize, Library, Display, Wheel controls and General. **Back** or Ⓑ returns to it.
+- 📳 **Firmer haptics:** one long pulse on every turn of the wheel. The **Haptic strength** slider is gone.
+
+**Fixed**
+- 🎮 **Silent spins:** on current Steam clients, D-pad and Ⓨ spins could stay silent until you touched a trackpad.
+- 🔄 **Update channel:** changing it during a check no longer shows the other channel's version.
+
+**Try it on your Deck:** turn the wheel with the trackpad, the D-pad, a tap and Ⓨ, and open each settings page with the D-pad.
+
+**Install:** Decky → Developer → Install Plugin from URL →
+https://github.com/mazillka/Spindeck-Plus/releases/download/v1.5.2-rc.3/spindeckplus-1.5.2-rc.3.zip
+
 ## 1.5.2-rc.2
 
 ### What's new in 1.5.2-rc.2

@@ -26,6 +26,7 @@ export type UpdateState =
   | { kind: "error" };
 
 let state: UpdateState = { kind: "idle" };
+let run = 0; // the check in progress; a reset makes its answer stale
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
@@ -129,16 +130,18 @@ export const useUpdateCheck = (): UpdateState => useSyncExternalStore(subscribe,
 
 /** Forget the last check (e.g. the channel changed, so its answer no longer applies). */
 export function resetUpdateCheck() {
-  if (state.kind === "checking") return;
+  run++;
   state = { kind: "idle" };
   emit();
 }
 
 export async function checkNow(channel: UpdateChannel = "stable") {
   if (state.kind === "checking") return;
+  const mine = ++run;
   state = { kind: "checking" };
   emit();
   const r = await checkForUpdate(channel);
+  if (mine !== run) return; // the channel changed meanwhile
   state = r === null ? { kind: "error" } : r === "latest" ? { kind: "latest", version: PLUGIN_VERSION } : { kind: "available", info: r };
   emit();
 }

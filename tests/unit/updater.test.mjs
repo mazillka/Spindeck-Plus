@@ -5,7 +5,7 @@ import { calls } from "@decky/api";
 globalThis.__PLUGIN_VERSION__ = "1.4.1";
 globalThis.window = globalThis;
 globalThis.backend = { prepare_update: async () => true };
-const { newer, checkNow, useUpdateCheck, startUpdate } = await import("../../src/updater.ts");
+const { newer, checkNow, resetUpdateCheck, useUpdateCheck, startUpdate } = await import("../../src/updater.ts");
 
 const DIGEST = "a".repeat(64);
 const ZIP = "https://github.com/mazillka/Spindeck-Plus/releases/download/v1.5.0/spindeckplus-1.5.0.zip";
@@ -140,4 +140,14 @@ test("stable channel, only pre-releases published (GitHub: 404): up to date, not
   assert.deepEqual(useUpdateCheck(), { kind: "latest", version: "1.4.1" });
   await checkNow("prerelease");
   assert.equal(useUpdateCheck().kind, "error", "the release list itself is never 404");
+});
+
+test("a channel change during a check drops the old channel's answer", async () => {
+  let reply;
+  globalThis.fetch = () => new Promise((r) => (reply = r));
+  const check = checkNow("prerelease");
+  resetUpdateCheck();
+  reply({ ok: true, status: 200, json: async () => [] });
+  await check;
+  assert.equal(useUpdateCheck().kind, "idle");
 });

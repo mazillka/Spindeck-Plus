@@ -22,11 +22,10 @@ test("no saved file: defaults, nothing written", async () => {
 });
 
 test("old save (v3): every later migration applied once, then saved", async () => {
-  const m = await load({ settingsVersion: 3, rawPadApi: false, hapticLevel: 5, heroScale: 105, stepDegrees: 30, ownerText: "mine" });
+  const m = await load({ settingsVersion: 3, rawPadApi: false, heroScale: 105, stepDegrees: 30, ownerText: "mine" });
   const s = m.getSettings();
   assert.equal(s.rawPadApi, true, "v4: circle input back on");
   assert.equal(s.stepDegrees, 40, "v5: tuned step");
-  assert.equal(s.hapticLevel, 7, "v6: old default strength moved");
   assert.equal(s.heroScale, 95, "v7: old default hero size moved");
   assert.equal(s.settingsVersion, 8);
   assert.equal(s.ownerText, "mine", "user values kept");
@@ -34,17 +33,16 @@ test("old save (v3): every later migration applied once, then saved", async () =
 });
 
 test("v5 save: only v6/v7 run, and only on values still at the old default", async () => {
-  const m = await load({ settingsVersion: 5, rawPadApi: false, stepDegrees: 30, hapticLevel: 3, heroScale: 105 });
+  const m = await load({ settingsVersion: 5, rawPadApi: false, stepDegrees: 30, heroScale: 105 });
   const s = m.getSettings();
   assert.equal(s.rawPadApi, false, "v4 not re-run");
   assert.equal(s.stepDegrees, 30, "v5 not re-run");
-  assert.equal(s.hapticLevel, 3, "a chosen strength is kept");
   assert.equal(s.heroScale, 95);
 });
 
 test("current save: untouched and not rewritten", async () => {
-  const m = await load({ settingsVersion: 8, hapticLevel: 5, heroScale: 105 });
-  assert.equal(m.getSettings().hapticLevel, 5);
+  const m = await load({ settingsVersion: 8, stepDegrees: 30, heroScale: 105 });
+  assert.equal(m.getSettings().stepDegrees, 30);
   assert.equal(m.getSettings().heroScale, 105);
   assert.deepEqual(saves(), []);
 });
@@ -116,11 +114,11 @@ test("failed read: the file is never overwritten with defaults, and later change
   await flush();
   assert.deepEqual(saves(), [], "still unreadable: nothing written");
   broken = false;
-  fresh.updateSettings({ hapticLevel: 3 });
+  fresh.updateSettings({ stepDegrees: 30 });
   await flush();
   assert.equal(saves().length, 1);
-  const { ownerText, l1View, soundEnabled, hapticLevel } = saves()[0];
-  assert.deepEqual({ ownerText, l1View, soundEnabled, hapticLevel }, { ownerText: "mine", l1View: "favorite", soundEnabled: false, hapticLevel: 3 });
+  const { ownerText, l1View, soundEnabled, stepDegrees } = saves()[0];
+  assert.deepEqual({ ownerText, l1View, soundEnabled, stepDegrees }, { ownerText: "mine", l1View: "favorite", soundEnabled: false, stepDegrees: 30 });
 });
 
 test("v8: a saved default bottom text follows the language again; any other text stays", async () => {

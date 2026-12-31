@@ -18,7 +18,7 @@
 ## Features
 
 - **Wheel home screen.** Your games sit on a dial, with the selected game's art behind it. A [Decky Loader](https://decky.xyz) plugin: Steam's own home is one switch away.
-- **Trackpad circles.** Rub the trackpad to spin the wheel. It clicks with Steam's own haptic tick, with adjustable strength. The D-pad and touch work too, with the same tick.
+- **Trackpad circles.** Rub the trackpad to spin the wheel. It clicks with a firm haptic pulse. The D-pad and touch work too, with the same tick.
 - **Game info at a glance.** Playtime, when you last played, achievements, and how many friends are playing it right now.
 - **Today's game.** Can't decide? Press Ⓨ and a roulette picks one for you. Press it again to stop it on the spot.
 - **More than one list.** The main wheel, L1 and R1 can each show installed games, the whole library, ★ Favorites or any Steam collection, each with its own sort.
@@ -39,6 +39,8 @@ At the bottom and the top, **Wheel centre** slides the wheel anywhere from the l
 
 ### Everything is set in Quick Access
 
+The panel opens on a short main screen: the home switch and one row for each page (Personalize, Library, Display, Wheel controls, General). **Back** or Ⓑ returns to it.
+
 <img src="docs/screenshots/settings.jpg" alt="The Spindeck Plus panel in Quick Access: home switch, corner text and accent colour" width="640">
 
 ## Install
@@ -54,7 +56,7 @@ You need [Decky Loader](https://decky.xyz). Spindeck Plus isn't in the Decky sto
 
 ### Updates
 
-Press **Check for updates** at the bottom of the panel. If there's a new version, Decky asks you to confirm, and your settings are kept. Set **Update channel** to **Pre-release** to try versions early.
+Press **Check for updates** on the panel's **General** page. If there's a new version, Decky asks you to confirm, and your settings are kept. Set **Update channel** to **Pre-release** to try versions early.
 
 Installing a newer zip by hand works too, but Decky removes the old copy first, so **it resets your settings**.
 

@@ -1,6 +1,6 @@
 // Regressions that once broke on device, ported from the old tests/*.mjs scripts.
 import { expect, test, type Page } from "@playwright/test";
-import { backend, events, homeReady, open, title, wheelReady } from "./helpers";
+import { backend, events, homeReady, open, title, wheelReady, openPage } from "./helpers";
 
 const REACT_BREAKAGE = /#130|invalid|Element type|Cannot read properties|not extensible|read only/i;
 
@@ -111,6 +111,7 @@ test("picking a shorter list mid-roulette stops the spin instead of blanking the
   await page.keyboard.press("y");
   await page.keyboard.press("`"); // Quick Access
   await expect(page.getByText("Picking today")).toBeVisible();
+  await openPage(page, "library");
   await field(page, "Main wheel").click(); // whole library → Favorites
   await expect(field(page, "Main wheel")).toContainText("Favorites");
   await expect(page.getByText("Picking today")).toHaveCount(0);
@@ -152,9 +153,12 @@ test("panel: a new position resets the wheel centre; the default bottom text fol
   await wheelReady(page);
   await page.keyboard.press("`");
   const saved = async () => (await backend(page, "get_settings")) as Record<string, unknown>;
+  await openPage(page, "personalize");
   const own = page.locator("label.field", { hasText: "Bottom text" }).locator("input");
   await own.focus();
   await own.blur();
+  await page.locator("[data-back] .field").click();
+  await openPage(page, "controls");
   await field(page, "Rotating trackpad").click();
   await expect.poll(async () => (await saved()).rotatePad).toBe("right");
   expect(await saved()).toMatchObject({ wheelXPct: -1, ownerText: null });
@@ -229,6 +233,7 @@ test("Game title size: the big title follows it, and keeps its look at the defau
 
 test("panel: the size captions name the real defaults", async ({ page }) => {
   await open(page, undefined, "?qam");
+  await openPage(page, "display");
   await expect(page.locator(".qam").getByText("120 = default")).toBeVisible();
   await expect(page.locator(".qam").getByText("70 = default")).toBeVisible();
 });

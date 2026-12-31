@@ -54,13 +54,11 @@ export interface WheelSettings {
   wheelXPct: number;          // bottom / top: wheel centre, % of width from the left; -1 = the trackpad's corner
   heroV130: boolean;          // side layout: hero art exactly as 1.3.0 drew it (position, backdrop, fades)
   soundEnabled: boolean;      // play Steam's UI sound on each wheel step
-  hapticEnabled: boolean;     // tick on the rotating trackpad, like Steam's radial menu
-  hapticLevel: number;        // 1–12 (5 = Steam's radial-menu strength)
+  hapticEnabled: boolean;     // pulse the Deck on every turn of the wheel
   odometerTurns: number;     // easter egg: total trackpad turns ever spun (finger only)
   settingsVersion: number;    // bumped when a default must be re-applied to saved settings
   rawPadApi: boolean;         // trackpad circle rotation: subscribe to raw controller state
   stepDegrees: number;    // trackpad degrees per wheel step (lower = more sensitive)
-  hapticDegrees: number;  // trackpad degrees per haptic click (finer than steps feels like a scroll wheel)
   rotatePad: PadSide;     // which trackpad spins the wheel
   aLaunches: boolean;     // Ⓐ launches the game and Ⓧ opens its page (off: Ⓐ opens the page)
   updateChannel: "stable" | "prerelease"; // "Check for updates": stable releases only, or pre-releases too
@@ -91,12 +89,10 @@ export const DEFAULTS: WheelSettings = {
   heroV130: false,
   soundEnabled: true,
   hapticEnabled: true,
-  hapticLevel: 7,
   odometerTurns: 0,
   settingsVersion: 8,
   rawPadApi: true,
   stepDegrees: 40,
-  hapticDegrees: 5,
   rotatePad: "left",
   aLaunches: false,
   updateChannel: "stable",
@@ -128,14 +124,11 @@ export async function initSettings() {
     // v2–v4 (0.4.2–0.5.14): the raw controller API (the only path that sees the
     // LEFT trackpad) went on, off, then on again once circle rubbing was confirmed on device.
     if (v < 4) merged.rawPadApi = true;
-    // v5 (0.9.17): tuned on device — 40° per game, a haptic click every 5°;
-    // both sliders and the haptic-style picker were removed, so apply them.
+    // v5 (0.9.17): tuned on device — 40° per game;
+    // the sliders were removed, so apply it.
     if (v < 5) {
       merged.stepDegrees = DEFAULTS.stepDegrees;
-      merged.hapticDegrees = DEFAULTS.hapticDegrees;
     }
-    // v6 (1.0.1): default haptic strength raised 5 → 7; move saves still on the old default.
-    if (v < 6 && (merged.hapticLevel ?? 5) === 5) merged.hapticLevel = DEFAULTS.hapticLevel;
     // v7 (1.3.1): hero art moved away from the wheel; its default size went
     // 105 → 95 so it's cropped less at the screen edge. Move saves still on the old default.
     if (v < 7 && (merged.heroScale ?? 105) === 105) merged.heroScale = DEFAULTS.heroScale;

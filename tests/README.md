@@ -2,7 +2,7 @@
 
 | Suite | Where | Run |
 | --- | --- | --- |
-| Unit: settings migrations, updater (version order, channels, digest / URL checks), library loading, trackpad circle, haptics lookup, i18n, Hangul, odometer | `tests/unit/` | `npm run test:unit` (Node 24+, nothing to install) |
+| Unit: settings migrations, updater (version order, channels, digest / URL checks), library loading, trackpad circle, haptic pulse, i18n, Hangul, odometer | `tests/unit/` | `npm run test:unit` (Node 24+, nothing to install) |
 | Backend: settings file, update marker, uninstall | `tests/py/t.py` | `npm run test:backend` |
 | Smoke, E2E and regressions: the real plugin and `main.py` in a browser mock | `devtools/mock/e2e/` | `npm run test:e2e`, see [devtools/mock/README.md](../devtools/mock/README.md) |
 
