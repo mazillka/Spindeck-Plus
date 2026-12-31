@@ -672,11 +672,13 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
     if (live.current.sound) playUiSound("step");
     if (haptic && hapticOk() && Date.now() > hapticMuteUntil.current) wheelTick(live.current.pad, live.current.circleOn, live.current.hapticLevel);
   };
-  // "pad" = trackpad circle (haptic tick on that pad); "dpad" = no haptic;
+  // "pad" = trackpad circle (haptic tick on that pad); "dpad" = tick a beat later;
   // "analog" = circle input with separate haptic detents (ticks come from onDetent).
   const move = (dir: 1 | -1, source: "pad" | "dpad" | "analog") => {
     if (!n || spinningRef.current) return;
     advance(dir, source === "pad");
+    // A beat later: Steam's input message (which controller) has arrived by then.
+    if (source === "dpad") setTimeout(detentTick, INPUT_SETTLE_MS);
   };
   const detentTick = () => {
     if (!n || spinningRef.current || !hapticOk() || Date.now() <= hapticMuteUntil.current) return;
@@ -1159,6 +1161,7 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
       const d = (((i - sel) % n) + n) % n;
       setSel(i);
       motion.step(d > n / 2 ? d - n : d);
+      setTimeout(detentTick, INPUT_SETTLE_MS);
       if (s.soundEnabled) playUiSound("step");
     },
     menu: (e: any) => {

@@ -27,10 +27,11 @@ test("indexLetter: A–Z, Hangul initial consonant, other letters, '#'", () => {
   assert.equal(indexLetter(""), "#");
 });
 
-test("haptics: strength level → dB gain, clamped to 1–9", () => {
+test("haptics: strength level → dB gain, clamped to 1–12", () => {
   assert.equal(levelToDb(1), -24);
   assert.equal(levelToDb(5), -12, "Steam's radial-menu strength");
   assert.equal(levelToDb(9), 0);
+  assert.equal(levelToDb(12), 9);
   assert.equal(levelToDb(0), -24);
-  assert.equal(levelToDb(42), 0);
+  assert.equal(levelToDb(42), 9);
 });

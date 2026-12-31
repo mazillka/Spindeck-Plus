@@ -55,7 +55,7 @@ export interface WheelSettings {
   heroV130: boolean;          // side layout: hero art exactly as 1.3.0 drew it (position, backdrop, fades)
   soundEnabled: boolean;      // play Steam's UI sound on each wheel step
   hapticEnabled: boolean;     // tick on the rotating trackpad, like Steam's radial menu
-  hapticLevel: number;        // 1–9 (5 = Steam's radial-menu strength)
+  hapticLevel: number;        // 1–12 (5 = Steam's radial-menu strength)
   odometerTurns: number;     // easter egg: total trackpad turns ever spun (finger only)
   settingsVersion: number;    // bumped when a default must be re-applied to saved settings
   rawPadApi: boolean;         // trackpad circle rotation: subscribe to raw controller state

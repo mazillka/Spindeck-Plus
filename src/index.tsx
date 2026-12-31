@@ -366,7 +366,7 @@ function QuickAccessPanel() {
               description={t.hapticLevelDesc(levelToDb(s.hapticLevel))}
               indentLevel={1}
               min={1}
-              max={9}
+              max={12}
               step={1}
               value={s.hapticLevel}
               showValue
