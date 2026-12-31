@@ -1,5 +1,22 @@
 # Release notes
 
+## 1.5.2-rc.1
+
+### What's new in 1.5.2-rc.1
+
+A test version with one haptics fix.
+
+**Fixed**
+- 📳 **Steam Controller and a docked Deck:** using the Steam Controller's trackpad no longer makes the Deck vibrate.
+
+**Under the hood**
+- A release is now built only after all the tests pass, the browser tests included.
+
+**Try it on your Deck:** turn on **Haptics only on the Deck's own controls**, dock it and use a Steam Controller's trackpad (the Deck should stay still), then undock and check the Deck's own trackpads still vibrate.
+
+**Install:** Decky → Developer → Install Plugin from URL →
+https://github.com/mazillka/Spindeck-Plus/releases/download/v1.5.2-rc.1/spindeckplus-1.5.2-rc.1.zip
+
 ## 1.5.1
 
 ### What's new in 1.5.1

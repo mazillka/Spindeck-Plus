@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.2-rc.1 — 2026-12-31
+
+### Fixed
+- **Haptics:** a Steam Controller's trackpad marked its controller as the Deck, so a docked Deck could vibrate. A pad now teaches which controller is the Deck only while no Deck is known.
+
+### Changed
+- **Release workflow:** runs all of `ci.yml` (unit and browser tests included) before anything is built.
+
 ## 1.5.1 — 2026-12-26
 
 ### Fixed
