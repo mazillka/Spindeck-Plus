@@ -49,8 +49,6 @@ export const ja: Strings = {
   general: "一般",
   haptic: "ホイールの振動",
   hapticDesc: "回転に使うトラックパッドだけがカチッと振動（Steam のラジアルメニューと同じ）",
-  hapticLevel: "振動の強さ",
-  hapticLevelDesc: (db: number) => `5 = Steam のラジアルメニューと同じ強さ · 現在 ${db} dB`,
   sound: "ホイールの効果音",
   soundDesc: "ゲームを切り替えるときに Steam の UI 効果音を鳴らします",
   pad: "回転に使うトラックパッド",

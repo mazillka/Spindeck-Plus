@@ -51,8 +51,6 @@ export const fr: Strings = {
   general: "Général",
   haptic: "Retour haptique de la roue",
   hapticDesc: "Un tic uniquement sur le pavé tactile qui tourne (comme les menus radiaux de Steam)",
-  hapticLevel: "Intensité des vibrations",
-  hapticLevelDesc: (db: number) => `5 = comme les menus radiaux de Steam · actuellement ${db} dB`,
   sound: "Son de la roue",
   soundDesc: "Son de l'interface Steam en passant d'un jeu à l'autre",
   pad: "Pavé tactile rotatif",

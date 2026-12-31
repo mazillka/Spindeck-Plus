@@ -20,7 +20,6 @@ import { useLang, detected, LangSetting, LANGS } from "./locale";
 import { useT, Strings } from "./i18n";
 import { HOME_ROUTE, installHomePatch, removeHomePatch } from "./homePatch";
 import { PLUGIN_VERSION, REPO_URL } from "./links";
-import { levelToDb, wheelTick } from "./haptics";
 import { SafeBoundary, teardownAll } from "./safety";
 import { sweepLeftovers } from "./steamDom";
 import { checkNow, resetUpdateCheck, startUpdate, UpdateChannel, useUpdateCheck } from "./updater";
@@ -358,25 +357,6 @@ function QuickAccessPanel() {
         <PanelSectionRow>
           <ToggleField icon={<Icons.haptic />} label={t.haptic} description={t.hapticDesc} checked={s.hapticEnabled} onChange={(v) => updateSettings({ hapticEnabled: v })} />
         </PanelSectionRow>
-        {s.hapticEnabled && (
-          <PanelSectionRow>
-            <SliderField
-              icon={<Icons.strength />}
-              label={t.hapticLevel}
-              description={t.hapticLevelDesc(levelToDb(s.hapticLevel))}
-              indentLevel={1}
-              min={1}
-              max={12}
-              step={1}
-              value={s.hapticLevel}
-              showValue
-              onChange={(v) => {
-                updateSettings({ hapticLevel: v });
-                wheelTick(s.rotatePad, false, v); // feel it right away
-              }}
-            />
-          </PanelSectionRow>
-        )}
         {s.hapticEnabled && (
           <PanelSectionRow>
             <ToggleField

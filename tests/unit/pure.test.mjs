@@ -2,7 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { crossedMilestone } from "../../src/odometer.ts";
 import { composeHangul, indexLetter } from "../../src/hangul.ts";
-import { levelToDb } from "../../src/haptics.ts";
 
 test("odometer: the highest milestone crossed, or null", () => {
   assert.equal(crossedMilestone(24.9, 25), 25);
@@ -27,11 +26,3 @@ test("indexLetter: A–Z, Hangul initial consonant, other letters, '#'", () => {
   assert.equal(indexLetter(""), "#");
 });
 
-test("haptics: strength level → dB gain, clamped to 1–12", () => {
-  assert.equal(levelToDb(1), -24);
-  assert.equal(levelToDb(5), -12, "Steam's radial-menu strength");
-  assert.equal(levelToDb(9), 0);
-  assert.equal(levelToDb(12), 9);
-  assert.equal(levelToDb(0), -24);
-  assert.equal(levelToDb(42), 9);
-});

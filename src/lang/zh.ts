@@ -50,8 +50,6 @@ export const zh: Strings = {
   general: "通用",
   haptic: "转盘触感反馈",
   hapticDesc: "仅在用于旋转的触控板上轻点振动（与 Steam 的轮盘菜单相同）",
-  hapticLevel: "振动强度",
-  hapticLevelDesc: (db: number) => `5 = 与 Steam 轮盘菜单相同 · 当前 ${db} dB`,
   sound: "转盘音效",
   soundDesc: "切换游戏时播放 Steam 界面音效",
   pad: "用于旋转的触控板",

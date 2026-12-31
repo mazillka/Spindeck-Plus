@@ -51,8 +51,6 @@ export const uk: Strings = {
   general: "Загальні",
   haptic: "Вібрація колеса",
   hapticDesc: "Клацання лише на трекпаді, яким обертаєте (як у радіальних меню Steam)",
-  hapticLevel: "Сила вібрації",
-  hapticLevelDesc: (db: number) => `5 = як у радіальних меню Steam · зараз ${db} дБ`,
   sound: "Звук колеса",
   soundDesc: "Звук інтерфейсу Steam під час переходу між іграми",
   pad: "Трекпад для обертання",

@@ -72,12 +72,12 @@ test("trackpad circle spins the wheel, with a haptic tick on that pad", async ({
   expect((await events(page, "haptic")).length).toBeGreaterThan(3);
 });
 
-test("a D-pad turn gives one haptic tick", async ({ page }) => {
+test("a D-pad turn gives one haptic tick (both sides of the Deck)", async ({ page }) => {
   await open(page);
   await wheelReady(page);
   await clearEvents(page);
   await page.keyboard.press("ArrowRight");
-  await expect.poll(async () => (await events(page, "haptic")).length).toBe(1);
+  await expect.poll(async () => (await events(page, "haptic")).length).toBe(2);
 });
 
 test("a game installed meanwhile shows up when Steam's window regains focus, selection kept", async ({ page }) => {

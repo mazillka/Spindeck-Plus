@@ -52,8 +52,6 @@ export const pt: Strings = {
   general: "Geral",
   haptic: "Vibração da roda",
   hapticDesc: "Um toque só no trackpad que gira (como os menus radiais do Steam)",
-  hapticLevel: "Intensidade da vibração",
-  hapticLevelDesc: (db: number) => `5 = igual aos menus radiais do Steam · agora ${db} dB`,
   sound: "Som da roda",
   soundDesc: "Som da interface do Steam ao passar de um jogo para outro",
   pad: "Trackpad giratório",

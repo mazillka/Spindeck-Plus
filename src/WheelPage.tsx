@@ -647,9 +647,8 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
   useEffect(() => () => motion.stop(), [motion]);
 
   // Latest values for callbacks registered once.
-  const live = useRef({ sound: s.soundEnabled, haptic: s.hapticEnabled, pad: s.rotatePad, circleOn: false, hapticLevel: s.hapticLevel, stepDegrees: s.stepDegrees, hapticDegrees: s.hapticDegrees, deckOnly: s.deckOnlyHaptics });
+  const live = useRef({ sound: s.soundEnabled, haptic: s.hapticEnabled, pad: s.rotatePad, stepDegrees: s.stepDegrees, hapticDegrees: s.hapticDegrees, deckOnly: s.deckOnlyHaptics });
   live.current.deckOnly = s.deckOnlyHaptics;
-  live.current.hapticLevel = s.hapticLevel;
   live.current.sound = s.soundEnabled;
   live.current.haptic = s.hapticEnabled;
   // Deck haptics only while the Deck itself is in the user's hands (panel
@@ -670,9 +669,9 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
     setSel((v) => (v + dir + n) % n);
     motion.step(dir);
     if (live.current.sound) playUiSound("step");
-    if (haptic && hapticOk() && Date.now() > hapticMuteUntil.current) wheelTick(live.current.pad, live.current.circleOn, live.current.hapticLevel);
+    if (haptic && hapticOk() && Date.now() > hapticMuteUntil.current) wheelTick();
   };
-  // "pad" = trackpad circle (haptic tick on that pad); "dpad" = tick a beat later;
+  // "pad" = trackpad circle (haptic tick); "dpad" = tick a beat later;
   // "analog" = circle input with separate haptic detents (ticks come from onDetent).
   const move = (dir: 1 | -1, source: "pad" | "dpad" | "analog") => {
     if (!n || spinningRef.current) return;
@@ -682,7 +681,7 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
   };
   const detentTick = () => {
     if (!n || spinningRef.current || !hapticOk() || Date.now() <= hapticMuteUntil.current) return;
-    wheelTick(live.current.pad, live.current.circleOn, live.current.hapticLevel);
+    wheelTick();
   };
 
   // Easter egg: the odometer (turns ever spun), with milestone toasts.
@@ -763,7 +762,7 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
     // Brrrr on both pads while the cylinder turns.
     // (A beat later, like the roulette: the pressing controller is known by then.)
     later(INPUT_SETTLE_MS, () => {
-      if (hapticOk()) stopRumble.current = rumbleBoth(VIEW_ANIM_RUMBLE_MS, live.current.circleOn, live.current.hapticLevel);
+      if (hapticOk()) stopRumble.current = rumbleBoth(VIEW_ANIM_RUMBLE_MS);
     });
     setRingFx({ rot: turn, op: 0, ms: VIEW_ANIM_OUT_MS, ease: "cubic-bezier(0.55, 0, 0.9, 0.45)" });
     later(VIEW_ANIM_OUT_MS, () => {
@@ -948,7 +947,6 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
             onDetent: detentTick,
             onTurn: onFingerTurn,
           });
-          live.current.circleOn = true;
         }, CIRCLE_START_DELAY_MS)
       : undefined;
     const el = rootRef.current;
@@ -956,7 +954,6 @@ export function WheelPage({ mode = "page", onWheelFocus, onRequestSections, acti
     const unsubWheel = el ? subscribeScrollWheel(el, opts) : () => {};
     return () => {
       clearTimeout(startT);
-      live.current.circleOn = false;
       unsubAnalog();
       unsubCursor();
       unsubWheel();

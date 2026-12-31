@@ -116,7 +116,7 @@ test("▼ shows Steam's own sections, ▲ brings the wheel back", async () => {
 });
 
 test("Steam still has the vibration call the wheel uses", async () => {
-  assert.equal(await shared.eval(`!!DFL.findModuleExport((e) => typeof e?.PlaySteamDeckHaptic === "function")`), true);
+  assert.equal(await shared.eval(`!!(typeof SteamClient.Input.TriggerHapticPulse === "function" && window.ControllerStore.GetControllers().some((c) => [4, 10].includes(c.eControllerType)))`), true);
 });
 
 test("every control in the Quick Access panel can be reached with the D-pad", async () => {

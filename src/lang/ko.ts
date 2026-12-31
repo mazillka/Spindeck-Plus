@@ -50,8 +50,6 @@ export const ko = {
   general: "일반",
   haptic: "휠 햅틱",
   hapticDesc: "돌리는 쪽 트랙패드만 톡 (스팀 원형 메뉴와 같은 진동)",
-  hapticLevel: "진동 세기",
-  hapticLevelDesc: (db: number) => `5 = 스팀 원형 메뉴와 같은 세기 · 지금 ${db} dB`,
   sound: "휠 효과음",
   soundDesc: "게임을 넘길 때 스팀 UI 소리",
   pad: "회전 트랙패드",

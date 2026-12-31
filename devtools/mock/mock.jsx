@@ -324,6 +324,7 @@ window.SteamClient = {
     },
   },
   Input: {
+    TriggerHapticPulse: (...a) => record("haptic", ...a),
     RegisterForControllerAnalogInputMessages: (cb) => ((analogCb = cb), record("analog:register"), reg(() => ((analogCb = null), record("analog:unregister")))),
     EnableControllerAnalogInputMessages: (on) => record("analog:enable", on),
     SetKeyboardActionset: (on) => on !== lastKb && ((lastKb = on), record("keyboardActionset", on)),
@@ -336,7 +337,8 @@ window.SteamClient = {
 window.SteamUIStore = { m_GamepadUIAudioStore: { PlayAudioURL: (url) => record("sound", url.split("/").pop()) } };
 // Steam's internals, reached only through Decky's finders above. AppMenu has the shape
 // of Steam's own wrapper (client of 2026-12): the plugin recognises it by its source.
-const hapticService = { PlaySteamDeckHaptic: (...a) => record("haptic", ...a) };
+const hapticService = {}; // nothing to find: haptics go through SteamClient.Input
+window.ControllerStore = { GetControllers: () => [{ eControllerType: 4, nControllerIndex: 0 }] };
 const AppMenuBody = ({ overview }) => <button onClick={() => setLayer("menu", null)}>Play {overview.display_name}</button>;
 function AppMenu(props) {
   return <AppMenuBody navigator={{}} instance={{}} {...props} />;

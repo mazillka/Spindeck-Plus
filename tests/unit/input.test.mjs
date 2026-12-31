@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 const { subscribeKeyboardAnalogWheel } = await import("../../src/padInput.ts");
-const { steamExports } = await import("./stubs/decky-ui.mjs");
+
 const { wheelTick } = await import("../../src/haptics.ts");
 
 function fakeInput({ registerThrows = false } = {}) {
@@ -49,14 +49,16 @@ test("trackpad circle: if Steam's analog API fails, the action set is never left
   stop();
 });
 
-test("haptics: found once Steam has loaded its module, even if it wasn't there at first", (t) => {
+test("haptics: DeckyHub's pulse on both sides of the built-in controller, fast turns capped", (t) => {
   t.mock.timers.enable({ apis: ["Date"] });
-  const ticks = [];
-  wheelTick("left", false, 5); // not loaded yet → silently nothing
-  steamExports.push(null, { PlaySteamDeckHaptic: (...a) => ticks.push(a) });
-  wheelTick("left", false, 5);
-  assert.deepEqual(ticks, [], "not searched again on every tick");
-  t.mock.timers.tick(6000);
-  wheelTick("left", false, 5);
-  assert.deepEqual(ticks, [[2, 1, 1, -12]], "left pad, Tick, gain for level 5");
+  t.mock.timers.tick(1000);
+  const pulses = [];
+  globalThis.SteamClient = { Input: { TriggerHapticPulse: (...a) => pulses.push(a) } };
+  globalThis.window = { ControllerStore: { GetControllers: () => [{ eControllerType: 38, nControllerIndex: 1 }, { eControllerType: 4, nControllerIndex: 2 }] } };
+  wheelTick();
+  wheelTick(); // within the gap: dropped
+  assert.deepEqual(pulses, [[2, 0, 48000, 0], [2, 1, 48000, 0]]);
+  t.mock.timers.tick(40);
+  wheelTick();
+  assert.equal(pulses.length, 4);
 });
