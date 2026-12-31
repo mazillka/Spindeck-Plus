@@ -10,9 +10,14 @@ permissions:
   contents: read
 
 jobs:
+  # A tag can point at a commit CI never saw: nothing is built until all of CI passes on it.
+  test:
+    uses: ./.github/workflows/ci.yml
+
   # Runs the build tools, so it gets a read-only token; only the publish job
   # below can write the release.
   build:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -23,11 +28,6 @@ jobs:
         run: |
           v=$(node -p "require('./package.json').version")
           [ "v$v" = "${GITHUB_REF_NAME}" ] || { echo "package.json is $v but tag is ${GITHUB_REF_NAME}"; exit 1; }
-
-      - name: Typecheck and backend tests
-        run: |
-          npx -p typescript@$(node -p "require('./package.json').devDependencies.typescript") tsc -p typecheck/tsconfig.json
-          python3 tests/py/t.py
 
       - name: Build and package
         run: ./scripts/package.sh

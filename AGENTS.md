@@ -19,7 +19,7 @@ Notes for coding agents working on Spindeck Plus, a [Decky Loader](https://decky
 - `devtools/mock/` — the plugin + real `main.py` in a browser stand-in for Steam / Decky, and the Playwright smoke + E2E tests ([its README](devtools/mock/README.md))
 - `devtools/deck/` — installs a build on a real Steam Deck and tests it there with the D-pad ([its README](devtools/deck/README.md))
 - `build/` — offline bun build with shims (no `npm install` needed)
-- `.github/workflows/` — `ci.yml` (every push / PR), `codeql.yml` (code scanning), `dependency-review.yml` (PRs), `actionlint.yml` (workflow lint), `release.yml` (`v*` tags; virus-scans the zip with `scan.yml`: ClamAV always, VirusTotal / MetaDefender when the `VIRUSTOTAL_API_KEY` / `METADEFENDER_API_KEY` secrets are set)
+- `.github/workflows/` — `ci.yml` (every push / PR), `codeql.yml` (code scanning), `dependency-review.yml` (PRs), `actionlint.yml` (workflow lint), `release.yml` (`v*` tags; runs all of `ci.yml` before it builds; virus-scans the zip with `scan.yml`: ClamAV always, VirusTotal / MetaDefender when the `VIRUSTOTAL_API_KEY` / `METADEFENDER_API_KEY` secrets are set)
 - `.claude/skills/` — `compatibility`, `localization`, `test-hygiene`, `update-dependencies`, `plan-then-implement`, `token-efficiency`
 
 ## Commands
