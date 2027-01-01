@@ -41,7 +41,7 @@ At the bottom and the top, **Wheel centre** slides the wheel anywhere from the l
 
 The panel opens on a short main screen: the home switch and one row for each page (Personalize, Library, Display, Wheel controls, General). **Back** or Ⓑ returns to it.
 
-<img src="docs/screenshots/settings.jpg" alt="The Spindeck Plus panel in Quick Access: home switch, corner text and accent colour" width="640">
+<img src="docs/screenshots/settings.jpg" alt="The Spindeck Plus panel in Quick Access: the Wheel controls page" width="360">
 
 ## Install
 

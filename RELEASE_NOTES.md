@@ -1,5 +1,22 @@
 # Release notes
 
+## 1.5.2
+
+### What's new in 1.5.2
+
+Easier settings and haptics you can feel.
+
+**Changed**
+- ⚙️ **Settings in pages:** a short main screen with Personalize, Library, Display, Wheel controls and General. **Back** or Ⓑ returns to it.
+- 📳 **Firmer haptics:** one long pulse on every turn of the wheel, D-pad and touch included. The **Haptic strength** slider is gone.
+
+**Fixed**
+- 🎮 **Silent spins:** on current Steam clients, D-pad and Ⓨ spins could stay silent until you touched a trackpad.
+- 🕹️ **Steam Controller and a docked Deck:** using its trackpad no longer makes the Deck vibrate.
+- 🔄 **Update channel:** changing it during a check no longer shows the other channel's version.
+
+**Update:** open the plugin's settings and press **Check for updates**. Your settings are kept.
+
 ## 1.5.2-rc.3
 
 ### What's new in 1.5.2-rc.3
