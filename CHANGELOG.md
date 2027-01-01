@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.2 — 2027-01-01
+
+The changes of 1.5.2-rc.1 to rc.3, below, as a stable release. README: new settings screenshot.
+
 ## 1.5.2-rc.3 — 2026-12-31
 
 ### Fixed
